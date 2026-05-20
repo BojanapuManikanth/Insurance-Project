@@ -1,0 +1,2663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Stackly – Smart Insurance, Simply Done</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --teal: #4BBFAD;
+    --navy: #1B3A5C;
+    --navy-deep: #0f2540;
+    --sky: #D6EFF9;
+    --cream: #F7F9FC;
+    --white: #ffffff;
+    --accent: #F4A740;
+    --text: #1a2e45;
+    --muted: #6b8299;
+    --card-bg: rgba(255,255,255,0.92);
+    --glass: rgba(255,255,255,0.15);
+    --error: #e74c3c;
+    --success: #27ae60;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text); overflow-x: hidden; }
+
+  /* ===================== SPLASH ===================== */
+  #splash {
+    position: fixed; inset: 0;
+    background: var(--navy-deep);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 9999;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+  }
+  #splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .splash-logo { display: flex; align-items: center; gap: 14px; opacity: 0; transform: scale(0.7); animation: splashPop 0.7s cubic-bezier(0.34,1.56,0.64,1) 0.3s forwards; }
+  @keyframes splashPop { to { opacity: 1; transform: scale(1); } }
+
+  .splash-wordmark { font-family: 'Sora', sans-serif; font-size: 3.2rem; font-weight: 800; color: var(--white); letter-spacing: -1px; overflow: hidden; }
+  .splash-wordmark span { display: inline-block; opacity: 0; transform: translateY(40px); }
+  .splash-wordmark span:nth-child(1) { animation: letterUp 0.4s ease 0.7s forwards; }
+  .splash-wordmark span:nth-child(2) { animation: letterUp 0.4s ease 0.78s forwards; }
+  .splash-wordmark span:nth-child(3) { animation: letterUp 0.4s ease 0.86s forwards; }
+  .splash-wordmark span:nth-child(4) { animation: letterUp 0.4s ease 0.94s forwards; }
+  .splash-wordmark span:nth-child(5) { animation: letterUp 0.4s ease 1.02s forwards; }
+  .splash-wordmark span:nth-child(6) { animation: letterUp 0.4s ease 1.10s forwards; }
+  .splash-wordmark span:nth-child(7) { animation: letterUp 0.4s ease 1.18s forwards; }
+  @keyframes letterUp { to { opacity: 1; transform: translateY(0); } }
+  .splash-tagline { margin-top: 16px; font-size: 1rem; color: var(--teal); letter-spacing: 3px; text-transform: uppercase; opacity: 0; animation: fadeIn 0.6s ease 1.5s forwards; }
+  @keyframes fadeIn { to { opacity: 1; } }
+
+  /* ===================== TOP INFO BAR ===================== */
+  .top-bar {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 110;
+    background: var(--navy-deep);
+    color: rgba(255,255,255,0.85);
+    font-size: 0.82rem;
+    font-weight: 500;
+    display: flex; align-items: center; justify-content: center; gap: 40px;
+    padding: 7px 48px;
+    flex-wrap: wrap;
+    letter-spacing: 0.2px;
+  }
+  .top-bar a { color: var(--teal); text-decoration: none; font-weight: 600; transition: color 0.2s; }
+  .top-bar a:hover { color: #fff; }
+  .top-bar .tb-sep { color: rgba(255,255,255,0.2); font-size: 1rem; }
+  .top-bar .tb-icon { margin-right: 5px; }
+
+  /* ===================== NAVBAR ===================== */
+  nav {
+    position: fixed; top: 34px; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center;
+    padding: 0 48px;
+    height: 72px;
+    background: rgba(255,255,255,0.97);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 1px 0 rgba(0,0,0,0.06);
+    transition: all 0.3s;
+    gap: 16px;
+  }
+  nav.scrolled { height: 60px; box-shadow: 0 2px 20px rgba(27,58,92,0.12); }
+
+  .nav-logo { display: flex; align-items: center; gap: 10px; cursor: pointer; text-decoration: none; flex-shrink: 0; }
+  .nav-logo-icon { width: 38px; height: 38px; transition: transform 0.3s; }
+  .nav-logo:hover .nav-logo-icon { transform: rotate(-8deg) scale(1.1); }
+  .nav-wordmark { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 1.4rem; color: var(--navy); letter-spacing: -0.5px; }
+  .nav-wordmark .teal { color: var(--teal); }
+
+  .nav-links {
+    display: flex; align-items: center; gap: 20px;
+    margin-left: auto;
+    list-style: none;
+  }
+  .nav-links a { font-size: 0.9rem; font-weight: 500; color: var(--muted); text-decoration: none; transition: color 0.2s; position: relative; white-space: nowrap; }
+  .nav-links a::after { content: ''; position: absolute; bottom: -3px; left: 0; right: 0; height: 2px; background: var(--teal); transform: scaleX(0); transition: transform 0.2s; }
+  .nav-links a:hover { color: var(--navy); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+  .nav-home-btn { background: var(--navy) !important; color: var(--white) !important; padding: 6px 14px !important; border-radius: 50px !important; font-weight: 600 !important; font-size: 0.82rem !important; transition: background 0.2s !important; }
+  .nav-home-btn:hover { background: var(--teal) !important; color: var(--white) !important; }
+  .nav-home-btn::after { display: none !important; }
+
+  .nav-auth-group { display: flex; align-items: center; gap: 10px; margin-left: 20px; flex-shrink: 0; }
+
+  .btn-login {
+    background: transparent;
+    color: var(--navy);
+    padding: 9px 20px;
+    border-radius: 50px;
+    font-weight: 600; font-size: 0.88rem;
+    text-decoration: none;
+    border: 2px solid var(--navy);
+    transition: all 0.2s;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-login:hover { background: var(--navy); color: var(--white); }
+
+  .btn-signup {
+    background: var(--teal);
+    color: var(--white);
+    padding: 9px 20px;
+    border-radius: 50px;
+    font-weight: 600; font-size: 0.88rem;
+    text-decoration: none;
+    border: 2px solid var(--teal);
+    transition: all 0.2s;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-signup:hover { background: var(--navy); border-color: var(--navy); transform: translateY(-1px); }
+
+  .btn-dashboard {
+    background: var(--navy);
+    color: var(--white);
+    padding: 9px 20px;
+    border-radius: 50px;
+    font-weight: 600; font-size: 0.88rem;
+    text-decoration: none;
+    transition: all 0.2s;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    white-space: nowrap;
+  }
+  .btn-dashboard:hover { background: var(--teal); }
+
+  /* Hamburger */
+  .hamburger {
+    display: none;
+    flex-direction: column; justify-content: space-between;
+    width: 28px; height: 20px;
+    cursor: pointer;
+    margin-left: auto;
+    background: none; border: none; padding: 0;
+    z-index: 200;
+  }
+  .hamburger span {
+    display: block; height: 2.5px; width: 100%;
+    background: var(--navy); border-radius: 4px;
+    transition: all 0.3s;
+    transform-origin: center;
+  }
+  .hamburger.open span:nth-child(1) { transform: translateY(8.75px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  .hamburger.open span:nth-child(3) { transform: translateY(-8.75px) rotate(-45deg); }
+
+  /* Mobile Nav Drawer */
+  .mobile-menu {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(15,37,64,0.97);
+    z-index: 150;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  .mobile-menu.open { opacity: 1; pointer-events: all; }
+  .mobile-menu a, .mobile-menu button {
+    font-family: 'Sora', sans-serif;
+    font-size: 1.5rem; font-weight: 700;
+    color: var(--white); text-decoration: none;
+    padding: 14px 32px;
+    border-radius: 12px;
+    width: 280px; text-align: center;
+    background: none; border: none; cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .mobile-menu a:hover { background: rgba(75,191,173,0.15); color: var(--teal); }
+  .mobile-menu .mobile-divider { width: 200px; height: 1px; background: rgba(255,255,255,0.1); margin: 8px 0; }
+  .mobile-menu .mobile-btn-login { background: transparent; color: var(--white) !important; border: 2px solid rgba(255,255,255,0.3) !important; font-size: 1rem !important; }
+  .mobile-menu .mobile-btn-signup { background: var(--teal) !important; color: var(--white) !important; font-size: 1rem !important; border: none !important; }
+  .mobile-menu .mobile-btn-dashboard { background: var(--accent) !important; color: var(--navy-deep) !important; font-size: 1rem !important; border: none !important; }
+  .mobile-close { position: absolute; top: 24px; right: 24px; background: none; border: none; color: white; font-size: 2rem; cursor: pointer; }
+
+  /* ===================== MODALS ===================== */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(10,24,42,0.65);
+    backdrop-filter: blur(6px);
+    z-index: 400;
+    display: none; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 48px 40px;
+    width: 100%; max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 32px 80px rgba(0,0,0,0.25);
+    animation: modalPop 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes modalPop { from { opacity: 0; transform: scale(0.85) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+  .modal-close {
+    position: absolute; top: 16px; right: 20px;
+    background: none; border: none;
+    font-size: 1.6rem; color: var(--muted);
+    cursor: pointer; line-height: 1;
+    transition: color 0.2s;
+  }
+  .modal-close:hover { color: var(--navy); }
+
+  .modal-logo { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .modal-title { font-family: 'Sora', sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--navy-deep); margin-bottom: 6px; }
+  .modal-sub { font-size: 0.9rem; color: var(--muted); margin-bottom: 28px; }
+
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--navy); margin-bottom: 6px; letter-spacing: 0.3px; }
+  .form-group label .req { color: var(--error); margin-left: 2px; }
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e1e9f0;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    background: var(--cream);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    -webkit-appearance: none;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(75,191,173,0.12); background: var(--white); }
+  .form-group input.error-field { border-color: var(--error); }
+  .field-error { font-size: 0.78rem; color: var(--error); margin-top: 4px; display: none; }
+  .field-error.show { display: block; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  .checkbox-group { display: flex; align-items: flex-start; gap: 10px; margin-top: 4px; }
+  .checkbox-group input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .checkbox-group .custom-checkbox {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    border-radius: 5px;
+    border: 2px solid #c8d8e8;
+    background: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    margin-top: 1px;
+    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .checkbox-group .custom-checkbox::after {
+    content: '';
+    display: block;
+    width: 5px;
+    height: 9px;
+    border: 2.5px solid transparent;
+    border-top: none;
+    border-left: none;
+    transform: rotate(45deg) translate(-1px, -1px);
+    transition: border-color 0.15s;
+  }
+  .checkbox-group input[type="checkbox"]:checked + .custom-checkbox {
+    background: var(--teal);
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(75,191,173,0.18);
+  }
+  .checkbox-group input[type="checkbox"]:checked + .custom-checkbox::after {
+    border-color: #ffffff;
+  }
+  .checkbox-group input[type="checkbox"]:focus + .custom-checkbox {
+    box-shadow: 0 0 0 3px rgba(75,191,173,0.25);
+    border-color: var(--teal);
+  }
+  .checkbox-group .custom-checkbox:hover {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(75,191,173,0.12);
+  }
+  .checkbox-group label { font-size: 0.83rem; color: var(--muted); cursor: pointer; line-height: 1.4; user-select: none; }
+  .checkbox-group label a { color: var(--teal); text-decoration: none; }
+  .checkbox-group label a:hover { text-decoration: underline; }
+
+  .btn-form-primary {
+    width: 100%;
+    background: var(--navy);
+    color: var(--white);
+    border: none;
+    padding: 14px;
+    border-radius: 50px;
+    font-size: 1rem; font-weight: 700;
+    font-family: 'Sora', sans-serif;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 8px;
+    letter-spacing: 0.3px;
+  }
+  .btn-form-primary:hover { background: var(--teal); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(75,191,173,0.35); }
+
+  .form-divider { text-align: center; margin: 18px 0; position: relative; }
+  .form-divider::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: #e1e9f0; }
+  .form-divider span { background: var(--white); padding: 0 12px; position: relative; font-size: 0.8rem; color: var(--muted); }
+
+  .form-footer-link { text-align: center; font-size: 0.88rem; color: var(--muted); margin-top: 16px; }
+  .form-footer-link a { color: var(--teal); font-weight: 600; text-decoration: none; cursor: pointer; }
+  .form-footer-link a:hover { text-decoration: underline; }
+
+  .success-banner { background: rgba(39,174,96,0.1); border: 1px solid rgba(39,174,96,0.3); border-radius: 12px; padding: 14px 16px; text-align: center; color: var(--success); font-weight: 600; font-size: 0.9rem; margin-bottom: 16px; display: none; }
+  .success-banner.show { display: block; }
+
+  /* ===================== DASHBOARD MODAL ===================== */
+  .dashboard-modal {
+    max-width: 860px;
+    padding: 0;
+    overflow: hidden;
+  }
+  .dash-header {
+    background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy) 100%);
+    padding: 32px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .dash-header-left h2 { font-family: 'Sora', sans-serif; font-size: 1.4rem; font-weight: 800; color: var(--white); margin-bottom: 4px; }
+  .dash-header-left p { font-size: 0.88rem; color: rgba(255,255,255,0.6); }
+  .dash-user-avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--teal); display: flex; align-items: center; justify-content: center; font-family: 'Sora', sans-serif; font-weight: 800; font-size: 1.2rem; color: var(--white); }
+  .dash-body { padding: 32px 40px; }
+  .dash-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+  .dash-stat-card { background: var(--cream); border-radius: 16px; padding: 20px; text-align: center; border: 1px solid #e1e9f0; }
+  .dash-stat-num { font-family: 'Sora', sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--navy); }
+  .dash-stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+  .dash-policies h3 { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 1rem; color: var(--navy-deep); margin-bottom: 14px; }
+  .dash-policy-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px; border-radius: 12px;
+    background: var(--cream); border: 1px solid #e1e9f0;
+    margin-bottom: 10px;
+  }
+  .dash-policy-icon { font-size: 1.4rem; margin-right: 12px; }
+  .dash-policy-name { font-weight: 600; font-size: 0.9rem; color: var(--navy); }
+  .dash-policy-detail { font-size: 0.78rem; color: var(--muted); }
+  .dash-badge { padding: 4px 12px; border-radius: 50px; font-size: 0.72rem; font-weight: 700; }
+  .dash-badge.active { background: rgba(39,174,96,0.12); color: var(--success); }
+  .dash-badge.pending { background: rgba(244,167,64,0.15); color: var(--accent); }
+  .dash-btn { padding: 8px 16px; border-radius: 50px; background: var(--navy); color: var(--white); border: none; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+  .dash-btn:hover { background: var(--teal); }
+
+  /* 404 PAGE */
+  .page-404 {
+    position: fixed; inset: 0;
+    background: var(--navy-deep);
+    z-index: 500;
+    display: none; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 40px;
+  }
+  .page-404.active { display: flex; }
+  .page-404-num { font-family: 'Sora', sans-serif; font-size: clamp(6rem, 20vw, 12rem); font-weight: 800; color: var(--teal); line-height: 1; margin-bottom: 16px; opacity: 0.8; }
+  .page-404 h2 { font-family: 'Sora', sans-serif; font-size: 1.8rem; color: var(--white); margin-bottom: 12px; }
+  .page-404 p { color: rgba(255,255,255,0.55); font-size: 1rem; max-width: 360px; margin-bottom: 32px; line-height: 1.6; }
+  .btn-back-home { background: var(--teal); color: var(--white); padding: 14px 36px; border-radius: 50px; font-weight: 700; font-size: 1rem; text-decoration: none; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.3s; }
+  .btn-back-home:hover { background: var(--white); color: var(--navy); }
+
+  /* ===================== HERO ===================== */
+  #hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 134px 64px 60px;
+    background: linear-gradient(135deg, var(--cream) 0%, #e8f4f8 60%, #d0eaf5 100%);
+    position: relative; overflow: hidden;
+  }
+  #hero::before { content: ''; position: absolute; width: 700px; height: 700px; border-radius: 50%; background: radial-gradient(circle, rgba(75,191,173,0.12) 0%, transparent 70%); top: -200px; right: -150px; pointer-events: none; }
+  .hero-text { z-index: 2; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(75,191,173,0.12); border: 1px solid rgba(75,191,173,0.3); color: var(--teal); font-size: 0.8rem; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; padding: 6px 16px; border-radius: 50px; margin-bottom: 24px; animation: slideDown 0.6s ease 2.2s both; }
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  .hero-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+  .hero-h1 { font-family: 'Sora', sans-serif; font-size: clamp(2.4rem, 4vw, 3.6rem); font-weight: 800; color: var(--navy-deep); line-height: 1.1; margin-bottom: 24px; animation: slideDown 0.7s ease 2.3s both; }
+  .hero-h1 em { font-style: normal; color: var(--teal); }
+  .hero-sub { font-size: 1.1rem; color: var(--muted); line-height: 1.7; max-width: 480px; margin-bottom: 40px; animation: slideDown 0.7s ease 2.4s both; }
+  .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; animation: slideDown 0.7s ease 2.5s both; }
+  .btn-primary { background: var(--navy); color: var(--white); padding: 14px 32px; border-radius: 50px; font-weight: 600; font-size: 0.95rem; text-decoration: none; transition: all 0.3s; box-shadow: 0 4px 20px rgba(27,58,92,0.3); display: inline-flex; align-items: center; gap: 8px; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+  .btn-primary:hover { background: var(--teal); transform: translateY(-2px); box-shadow: 0 8px 30px rgba(75,191,173,0.4); }
+  .btn-secondary { background: transparent; color: var(--navy); padding: 14px 32px; border-radius: 50px; font-weight: 600; font-size: 0.95rem; text-decoration: none; border: 2px solid var(--navy); transition: all 0.3s; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+  .btn-secondary:hover { background: var(--navy); color: var(--white); }
+  .hero-image-wrap { position: relative; z-index: 2; animation: slideDown 0.8s ease 2.3s both; }
+  .hero-img-main { width: 100%; max-width: 540px; border-radius: 24px; object-fit: cover; height: 420px; box-shadow: 0 32px 80px rgba(27,58,92,0.2); display: block; margin-left: auto; }
+  .hero-float-card { position: absolute; background: var(--white); border-radius: 16px; padding: 16px 20px; box-shadow: 0 8px 30px rgba(0,0,0,0.12); display: flex; align-items: center; gap: 12px; min-width: 200px; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .hero-float-card.card1 { bottom: 40px; left: -20px; animation-delay: 0s; }
+  .hero-float-card.card2 { top: 30px; right: -10px; animation-delay: 1s; }
+  .float-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; }
+  .float-icon.green { background: rgba(75,191,173,0.15); }
+  .float-icon.orange { background: rgba(244,167,64,0.15); }
+  .float-label { font-size: 0.75rem; color: var(--muted); }
+  .float-value { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 1rem; color: var(--navy); }
+
+  /* ===================== STATS ===================== */
+  .stats-strip { background: var(--navy); padding: 40px 64px; display: flex; justify-content: space-around; flex-wrap: wrap; gap: 32px; }
+  .stat-item { text-align: center; }
+  .stat-num { font-family: 'Sora', sans-serif; font-size: 2.2rem; font-weight: 800; color: var(--teal); }
+  .stat-label { font-size: 0.85rem; color: rgba(255,255,255,0.6); margin-top: 4px; }
+
+  /* ===================== SECTIONS ===================== */
+  section { padding: 100px 64px; }
+  .section-tag { font-size: 0.8rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--teal); margin-bottom: 12px; }
+  .section-h2 { font-family: 'Sora', sans-serif; font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 800; color: var(--navy-deep); line-height: 1.2; margin-bottom: 16px; }
+  .section-sub { font-size: 1rem; color: var(--muted); max-width: 520px; line-height: 1.7; }
+  .section-header { margin-bottom: 60px; }
+  .section-header.center { text-align: center; }
+  .section-header.center .section-sub { margin: 0 auto; }
+
+  /* ===================== PRODUCTS ===================== */
+  #products { background: var(--white); }
+  .products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  .product-card { border-radius: 20px; overflow: hidden; position: relative; cursor: pointer; transition: transform 0.3s, box-shadow 0.3s; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+  .product-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(27,58,92,0.16); }
+  .product-card-img { width: 100%; height: 220px; object-fit: cover; display: block; transition: transform 0.4s; }
+  .product-card:hover .product-card-img { transform: scale(1.04); }
+  .product-card-body { padding: 24px; background: var(--white); }
+  .product-icon-wrap { width: 48px; height: 48px; border-radius: 14px; background: rgba(75,191,173,0.12); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin-bottom: 14px; }
+  .product-card-title { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 1.1rem; color: var(--navy); margin-bottom: 8px; }
+  .product-card-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+  .product-card-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; color: var(--teal); font-size: 0.88rem; font-weight: 600; text-decoration: none; transition: gap 0.2s; background: none; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+  .product-card-link:hover { gap: 10px; }
+
+  /* ===================== HOW IT WORKS ===================== */
+  #how { background: linear-gradient(135deg, #f0f8fb 0%, var(--cream) 100%); }
+  .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 40px; position: relative; }
+  .step-card { text-align: center; padding: 40px 28px; border-radius: 20px; background: var(--white); box-shadow: 0 4px 20px rgba(0,0,0,0.06); position: relative; transition: transform 0.3s; }
+  .step-card:hover { transform: translateY(-4px); }
+  .step-num { width: 56px; height: 56px; border-radius: 50%; background: var(--navy); color: var(--white); font-family: 'Sora', sans-serif; font-weight: 800; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; position: relative; z-index: 1; }
+  .step-num::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px dashed rgba(75,191,173,0.4); animation: spin 8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .step-icon { font-size: 2rem; margin-bottom: 16px; }
+  .step-title { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 1.1rem; color: var(--navy); margin-bottom: 10px; }
+  .step-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+
+  /* ===================== GALLERY ===================== */
+  #gallery { background: var(--navy-deep); padding: 80px 64px; }
+  #gallery .section-tag { color: var(--teal); }
+  #gallery .section-h2 { color: var(--white); }
+  #gallery .section-sub { color: rgba(255,255,255,0.55); }
+  .gallery-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 240px 240px; gap: 16px; border-radius: 24px; overflow: hidden; }
+  .gallery-item { position: relative; overflow: hidden; }
+  .gallery-item:first-child { grid-row: 1 / 3; }
+  .gallery-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s; }
+  .gallery-item:hover .gallery-img { transform: scale(1.06); }
+  .gallery-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 60%); display: flex; align-items: flex-end; padding: 16px; opacity: 0; transition: opacity 0.3s; }
+  .gallery-item:hover .gallery-overlay { opacity: 1; }
+  .gallery-caption { color: white; font-size: 0.85rem; font-weight: 600; }
+
+  /* ===================== TESTIMONIALS ===================== */
+  #testimonials { background: var(--cream); }
+  .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  .testi-card { background: var(--white); border-radius: 20px; padding: 32px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); position: relative; transition: transform 0.3s, box-shadow 0.3s; }
+  .testi-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(27,58,92,0.12); }
+  .stars { color: var(--accent); font-size: 1rem; margin-bottom: 12px; letter-spacing: 2px; }
+  .testi-quote { font-size: 3.5rem; line-height: 0.8; color: rgba(75,191,173,0.2); font-family: Georgia, serif; margin-bottom: 8px; }
+  .testi-text { font-size: 0.92rem; color: var(--muted); line-height: 1.7; margin-bottom: 20px; }
+  .testi-author { display: flex; align-items: center; gap: 12px; }
+  .testi-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--navy); display: flex; align-items: center; justify-content: center; font-family: 'Sora', sans-serif; font-weight: 700; font-size: 0.85rem; color: var(--white); flex-shrink: 0; }
+  .testi-name { font-weight: 600; font-size: 0.9rem; color: var(--navy); }
+  .testi-role { font-size: 0.78rem; color: var(--muted); }
+
+  /* ===================== CTA ===================== */
+  #cta { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-deep) 100%); text-align: center; padding: 100px 64px; position: relative; overflow: hidden; }
+  #cta::before { content: ''; position: absolute; width: 500px; height: 500px; border-radius: 50%; border: 2px solid rgba(75,191,173,0.15); top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+  #cta .section-h2 { color: var(--white); margin-bottom: 20px; }
+  #cta .section-sub { color: rgba(255,255,255,0.6); margin: 0 auto 40px; }
+
+  /* ===================== SOCIAL MEDIA ICONS ===================== */
+  .footer-social { display: flex; gap: 12px; margin-top: 20px; }
+  .social-icon {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; text-decoration: none;
+    transition: background 0.2s, transform 0.2s, border-color 0.2s;
+    flex-shrink: 0;
+  }
+  .social-icon:hover { background: var(--teal); border-color: var(--teal); transform: translateY(-3px); }
+  .social-icon svg { width: 18px; height: 18px; fill: rgba(255,255,255,0.75); transition: fill 0.2s; }
+  .social-icon:hover svg { fill: #fff; }
+
+
+  footer { background: var(--navy-deep); border-top: 1px solid rgba(255,255,255,0.06); padding: 60px 64px 32px; color: rgba(255,255,255,0.55); }
+  .footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+  .footer-brand p { font-size: 0.88rem; line-height: 1.7; margin-top: 16px; }
+  .footer-col h4 { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 0.85rem; color: var(--white); margin-bottom: 16px; letter-spacing: 0.5px; }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 10px; }
+  .footer-col ul li a { color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.88rem; transition: color 0.2s; }
+  .footer-col ul li a:hover { color: var(--teal); }
+  .footer-bottom { border-top: 1px solid rgba(255,255,255,0.06); padding-top: 24px; display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; flex-wrap: wrap; gap: 8px; }
+  .footer-bottom .teal { color: var(--teal); }
+
+  /* ===================== FULL-PAGE OVERLAYS ===================== */
+  .fullpage-overlay {
+    position: fixed; inset: 0;
+    background: var(--cream);
+    z-index: 600;
+    display: none; flex-direction: column;
+    overflow-y: auto;
+    animation: pageFadeIn 0.35s ease;
+  }
+  .fullpage-overlay.active { display: flex; }
+  @keyframes pageFadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  .page-topbar {
+    background: var(--navy-deep);
+    padding: 16px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .page-topbar .page-logo { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 1.3rem; color: var(--white); letter-spacing: -0.5px; }
+  .page-topbar .page-logo span { color: var(--teal); }
+  .page-back-btn {
+    background: rgba(255,255,255,0.1);
+    color: var(--white);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 8px 20px; border-radius: 50px;
+    font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .page-back-btn:hover { background: var(--teal); border-color: var(--teal); }
+
+  .page-hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-deep) 100%);
+    padding: 80px 64px;
+    text-align: center;
+    position: relative; overflow: hidden; flex-shrink: 0;
+  }
+  .page-hero::before { content: ''; position: absolute; width: 600px; height: 600px; border-radius: 50%; border: 1px solid rgba(75,191,173,0.12); top: 50%; left: 50%; transform: translate(-50%,-50%); pointer-events: none; }
+  .page-hero h1 { font-family: 'Sora', sans-serif; font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 800; color: var(--white); margin-bottom: 16px; line-height: 1.1; }
+  .page-hero h1 em { font-style: normal; color: var(--teal); }
+  .page-hero p { font-size: 1.05rem; color: rgba(255,255,255,0.65); max-width: 520px; margin: 0 auto; line-height: 1.7; }
+  .page-content { padding: 64px; flex: 1; }
+
+  /* HOME PAGE */
+  .home-page-content { padding: 64px; }
+  .home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; margin-top: 0; }
+  .home-feature-card { background: var(--white); border-radius: 20px; padding: 36px; box-shadow: 0 4px 24px rgba(27,58,92,0.08); transition: transform 0.3s, box-shadow 0.3s; border: 1px solid #edf2f7; }
+  .home-feature-card:hover { transform: translateY(-5px); box-shadow: 0 16px 40px rgba(27,58,92,0.14); }
+  .home-feature-icon { font-size: 2.4rem; margin-bottom: 16px; }
+  .home-feature-card h3 { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 1.15rem; color: var(--navy); margin-bottom: 10px; }
+  .home-feature-card p { font-size: 0.9rem; color: var(--muted); line-height: 1.7; }
+  .home-stats-row { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 48px; }
+  .home-stat-pill { background: var(--navy); color: var(--white); border-radius: 16px; padding: 24px 36px; text-align: center; flex: 1; min-width: 140px; }
+  .home-stat-pill .num { font-family: 'Sora', sans-serif; font-size: 2rem; font-weight: 800; color: var(--teal); display: block; }
+  .home-stat-pill .lbl { font-size: 0.8rem; color: rgba(255,255,255,0.6); margin-top: 4px; }
+
+  /* BLOG PAGE */
+  .blog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 28px; }
+  .blog-card { background: var(--white); border-radius: 20px; overflow: hidden; box-shadow: 0 4px 20px rgba(27,58,92,0.08); transition: transform 0.3s, box-shadow 0.3s; border: 1px solid #edf2f7; }
+  .blog-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(27,58,92,0.16); }
+  .blog-card-img { width: 100%; height: 200px; object-fit: cover; background: linear-gradient(135deg, var(--navy) 0%, var(--teal) 100%); display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+  .blog-card-body { padding: 28px; }
+  .blog-tag { display: inline-block; background: rgba(75,191,173,0.12); color: var(--teal); font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 4px 12px; border-radius: 50px; margin-bottom: 12px; }
+  .blog-card h3 { font-family: 'Sora', sans-serif; font-weight: 700; font-size: 1.1rem; color: var(--navy); margin-bottom: 8px; line-height: 1.4; }
+  .blog-card p { font-size: 0.88rem; color: var(--muted); line-height: 1.7; margin-bottom: 18px; }
+  .blog-meta { display: flex; align-items: center; gap: 12px; font-size: 0.78rem; color: var(--muted); border-top: 1px solid #edf2f7; padding-top: 14px; }
+  .blog-author-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); flex-shrink: 0; }
+  .blog-read-more { color: var(--teal); font-weight: 600; text-decoration: none; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 4px; transition: gap 0.2s; cursor: pointer; background: none; border: none; font-family: 'DM Sans', sans-serif; margin-left: auto; }
+  .blog-read-more:hover { gap: 8px; }
+
+  /* CONTACT PAGE */
+  .contact-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 48px; align-items: start; }
+  .contact-info-section h2 { font-family: 'Sora', sans-serif; font-size: 1.8rem; font-weight: 800; color: var(--navy-deep); margin-bottom: 16px; }
+  .contact-info-section p { font-size: 0.95rem; color: var(--muted); line-height: 1.8; margin-bottom: 32px; }
+  .contact-method { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 24px; padding: 20px; background: var(--white); border-radius: 16px; box-shadow: 0 2px 12px rgba(27,58,92,0.06); border: 1px solid #edf2f7; }
+  .contact-method-icon { width: 48px; height: 48px; border-radius: 14px; background: rgba(75,191,173,0.12); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; }
+  .contact-method-title { font-weight: 700; font-size: 0.9rem; color: var(--navy); margin-bottom: 4px; }
+  .contact-method-val { font-size: 0.88rem; color: var(--muted); }
+  .contact-method-val a { color: var(--teal); text-decoration: none; font-weight: 600; }
+  .contact-form-card { background: var(--white); border-radius: 24px; padding: 40px; box-shadow: 0 8px 40px rgba(27,58,92,0.10); border: 1px solid #edf2f7; }
+  .contact-form-card h3 { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 1.3rem; color: var(--navy-deep); margin-bottom: 6px; }
+  .contact-form-card .sub { font-size: 0.88rem; color: var(--muted); margin-bottom: 28px; }
+  .contact-success { background: rgba(39,174,96,0.1); border: 1px solid rgba(39,174,96,0.3); border-radius: 12px; padding: 14px; text-align: center; color: var(--success); font-weight: 600; font-size: 0.9rem; display: none; margin-bottom: 16px; }
+  .contact-success.show { display: block; }
+
+  /* PLANS PAGE */
+  .plans-page { background: var(--cream); }
+  .plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; }
+  .plan-card { background: var(--white); border-radius: 24px; padding: 40px 36px; box-shadow: 0 4px 24px rgba(27,58,92,0.08); position: relative; transition: transform 0.3s, box-shadow 0.3s; border: 2px solid transparent; }
+  .plan-card:hover { transform: translateY(-6px); box-shadow: 0 20px 60px rgba(27,58,92,0.16); }
+  .plan-card.popular { border-color: var(--teal); }
+  .plan-popular-badge { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); background: var(--teal); color: var(--white); font-size: 0.72rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: 5px 18px; border-radius: 50px; white-space: nowrap; }
+  .plan-name { font-family: 'Sora', sans-serif; font-weight: 800; font-size: 1.2rem; color: var(--navy-deep); margin-bottom: 6px; }
+  .plan-tagline { font-size: 0.85rem; color: var(--muted); margin-bottom: 24px; }
+  .plan-price { display: flex; align-items: flex-end; gap: 4px; margin-bottom: 8px; }
+  .plan-currency { font-family: 'Sora', sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+  .plan-amount { font-family: 'Sora', sans-serif; font-size: 3rem; font-weight: 800; color: var(--navy); line-height: 1; }
+  .plan-period { font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; }
+  .plan-divider { height: 1px; background: #edf2f7; margin: 24px 0; }
+  .plan-features { list-style: none; margin-bottom: 32px; }
+  .plan-features li { display: flex; align-items: flex-start; gap: 10px; font-size: 0.88rem; color: var(--text); padding: 6px 0; border-bottom: 1px solid #f5f8fc; }
+  .plan-features li:last-child { border-bottom: none; }
+  .plan-check { color: var(--teal); font-weight: 700; font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+  .plan-cross { color: #ccc; font-weight: 700; font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+  .btn-plan { width: 100%; padding: 14px; border-radius: 50px; font-size: 1rem; font-weight: 700; font-family: 'Sora', sans-serif; cursor: pointer; transition: all 0.3s; border: 2px solid var(--navy); background: transparent; color: var(--navy); }
+  .btn-plan:hover { background: var(--navy); color: var(--white); transform: translateY(-1px); }
+  .btn-plan.primary-plan { background: var(--navy); color: var(--white); border-color: var(--navy); }
+  .btn-plan.primary-plan:hover { background: var(--teal); border-color: var(--teal); }
+  .plan-note { text-align: center; margin-top: 16px; font-size: 0.78rem; color: var(--muted); }
+  .plans-compare-note { text-align: center; background: rgba(75,191,173,0.08); border: 1px solid rgba(75,191,173,0.2); border-radius: 16px; padding: 20px 32px; margin-top: 40px; font-size: 0.92rem; color: var(--navy); }
+  .plans-compare-note strong { color: var(--teal); }
+
+  /* ===================== REVEAL ===================== */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ===================== SLANT-S SYMBOL ===================== */
+  .stackly-s {
+    font-family: 'Sora', sans-serif;
+    font-weight: 800;
+    font-style: italic;
+    color: var(--teal);
+    transform: skewX(-12deg);
+    display: inline-block;
+  }
+
+  /* ===================== RESPONSIVE ===================== */
+  @media (max-width: 1100px) {
+    nav { padding: 0 24px; }
+    .nav-links { gap: 18px; }
+    .nav-auth-group { gap: 8px; margin-left: 12px; }
+  }
+
+  @media (max-width: 900px) {
+    nav { top: 52px; }
+    #hero { grid-template-columns: 1fr; padding: 132px 32px 60px; }
+    .hero-image-wrap { margin-top: 48px; }
+    .hero-img-main { margin: 0 auto; height: 280px; }
+    section { padding: 70px 32px; }
+    .stats-strip { padding: 40px 32px; }
+    .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+    .gallery-item:first-child { grid-row: auto; }
+    footer { padding: 60px 32px 32px; }
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 32px; }
+    #cta { padding: 80px 32px; }
+    .dash-stats { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .nav-auth-group { display: none; }
+    .hamburger { display: flex; }
+    .hero-float-card { display: none; }
+    .gallery-grid { grid-template-columns: 1fr 1fr; }
+    .modal { padding: 36px 24px; }
+    .form-row { grid-template-columns: 1fr; }
+    .dash-header { padding: 24px; }
+    .dash-body { padding: 24px; }
+    .dash-stats { grid-template-columns: 1fr 1fr; }
+    .dash-policy-row { flex-wrap: wrap; gap: 8px; }
+    .mobile-menu { display: flex; }
+  }
+
+  @media (max-width: 600px) {
+    .top-bar { font-size: 0.72rem; padding: 5px 16px; gap: 12px; flex-direction: row; }
+    nav { top: 52px; padding: 0 16px; height: 56px; }
+    #hero { padding: 128px 20px 48px; }
+    .stats-strip { padding: 32px 20px; }
+    footer { padding: 48px 20px 24px; }
+    #cta { padding: 64px 20px; }
+    .dash-stats { grid-template-columns: 1fr; }
+    .dashboard-modal { max-width: 100%; }
+    .nav-wordmark { font-size: 1.2rem; }
+    .hero-h1 { font-size: 2rem; }
+  }
+
+  @media (max-width: 400px) {
+    .splash-wordmark { font-size: 2.2rem; }
+    .hero-h1 { font-size: 1.9rem; }
+    .modal { border-radius: 16px; padding: 28px 18px; }
+  }
+
+  /* ===================== PAGE LOGO WRAP ===================== */
+  .page-logo-wrap { display: flex; align-items: center; gap: 10px; }
+
+  /* ===================== ENHANCED MOBILE RESPONSIVENESS ===================== */
+  @media (max-width: 768px) {
+    .top-bar { flex-direction: column; gap: 6px; padding: 8px 16px; text-align: center; }
+    .top-bar .tb-sep { display: none; }
+    nav { top: 52px; padding: 0 16px; height: 60px; }
+    nav.scrolled { height: 52px; }
+    .stats-strip { flex-direction: column; gap: 20px; padding: 32px 20px; }
+    .contact-grid { grid-template-columns: 1fr; }
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 24px; }
+    .gallery-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
+    .gallery-item { height: 200px; }
+    .page-hero { padding: 48px 24px; }
+    .page-content { padding: 32px 20px; }
+    .home-page-content { padding: 32px 20px; }
+    .page-topbar { padding: 14px 20px; }
+    .home-stats-row { flex-direction: column; gap: 12px; }
+    .hero-actions { flex-direction: column; gap: 12px; }
+    .hero-actions .btn-primary, .hero-actions .btn-secondary { text-align: center; justify-content: center; }
+    .plans-grid { grid-template-columns: 1fr; }
+    #cta .section-h2 { font-size: 1.6rem; }
+    .dash-header { flex-direction: column; gap: 16px; align-items: flex-start; }
+    .top-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 110; }
+    nav { top: 56px; }
+  }
+
+  @media (max-width: 480px) {
+    .top-bar { font-size: 0.7rem; padding: 6px 12px; gap: 4px; }
+    nav { top: 58px; }
+    .modal { padding: 28px 16px; border-radius: 16px; }
+    .plans-compare-note { padding: 16px; font-size: 0.85rem; }
+    .section-h2 { font-size: 1.6rem; }
+    .footer-top { grid-template-columns: 1fr; }
+    section { padding: 60px 20px; }
+    .steps-grid { grid-template-columns: 1fr; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .blog-grid { grid-template-columns: 1fr; }
+    .home-grid { grid-template-columns: 1fr; }
+    #hero { padding: 140px 16px 48px; }
+    .page-topbar { padding: 12px 16px; }
+    .page-hero { padding: 40px 16px; }
+    .page-content { padding: 24px 16px; }
+    .home-page-content { padding: 24px 16px; }
+    .page-back-btn { padding: 6px 14px; font-size: 0.78rem; }
+    .page-logo { font-size: 1.1rem; }
+    .contact-form-card { padding: 24px 16px; }
+    .dash-body { padding: 16px; }
+    .dash-stats { grid-template-columns: 1fr; }
+  }
+
+  /* =================== PLAN SELECTION MODAL =================== */
+  .plan-select-modal {
+    max-width: 520px;
+    text-align: center;
+  }
+  .plan-select-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(75,191,173,0.12); border: 1px solid rgba(75,191,173,0.3);
+    color: var(--teal); font-size: 0.78rem; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 6px 18px; border-radius: 50px; margin-bottom: 20px;
+  }
+  .plan-select-name {
+    font-family: 'Sora', sans-serif; font-size: 2rem; font-weight: 800;
+    color: var(--navy-deep); margin-bottom: 6px;
+  }
+  .plan-select-price {
+    font-family: 'Sora', sans-serif; font-size: 1.1rem; font-weight: 600;
+    color: var(--teal); margin-bottom: 24px;
+  }
+  .plan-select-divider { height: 1px; background: #e8eff6; margin: 20px 0; }
+  .plan-select-info {
+    background: var(--cream); border-radius: 14px; padding: 18px 20px;
+    font-size: 0.88rem; color: var(--muted); line-height: 1.7; margin-bottom: 24px;
+    text-align: left;
+  }
+  .plan-select-info strong { color: var(--navy); }
+  .plan-select-actions { display: flex; flex-direction: column; gap: 12px; }
+  .btn-plan-confirm {
+    background: var(--teal); color: var(--white);
+    border: none; padding: 15px; border-radius: 50px;
+    font-size: 1rem; font-weight: 700; font-family: 'Sora', sans-serif;
+    cursor: pointer; transition: all 0.3s;
+  }
+  .btn-plan-confirm:hover { background: var(--navy); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(75,191,173,0.35); }
+  .btn-plan-back {
+    background: transparent; color: var(--muted);
+    border: 2px solid #e1e9f0; padding: 13px; border-radius: 50px;
+    font-size: 0.92rem; font-weight: 600; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-plan-back:hover { border-color: var(--navy); color: var(--navy); }
+  .plan-select-icon { font-size: 3rem; margin-bottom: 16px; }
+  .plan-select-success-msg { display: none; }
+  .plan-select-success-msg.show { display: block; }
+  .plan-confirm-content { }
+  .plan-success-content { text-align: center; padding: 16px 0; }
+  .plan-success-icon { font-size: 3.5rem; margin-bottom: 16px; }
+  .plan-success-title { font-family: 'Sora', sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--navy-deep); margin-bottom: 8px; }
+  .plan-success-sub { font-size: 0.92rem; color: var(--muted); margin-bottom: 28px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<!-- ==================== SPLASH ==================== -->
+<div id="splash">
+  <div class="splash-logo">
+    
+    <div class="splash-wordmark">
+      <span>S</span><span>T</span><span>A</span><span>C</span><span>K</span><span>L</span><span>Y</span>
+    </div>
+  </div>
+  <p class="splash-tagline">Smart Insurance, Simply Done</p>
+</div>
+
+<!-- ==================== TOP INFO BAR ==================== -->
+<div class="top-bar">
+  <span><span class="tb-icon">🌐</span> <a href="#" onclick="show404(event)">www.thestacklyinsurance.com</a></span>
+  <span class="tb-sep">|</span>
+  <span><span class="tb-icon">📞</span> Call us: <a href="#" onclick="show404(event)">1800 6655 7889</a></span>
+</div>
+
+<!-- ==================== NAVBAR ==================== -->
+<nav id="navbar">
+  <a class="nav-logo" href="#" id="home-link" title="Go to Home" onclick="['homePage','productsPage','howPage','galleryPage','reviewsPage','blogPage','contactPage','plansPage','aboutPage','claimsPage'].forEach(function(id){var el=document.getElementById(id);if(el){el.classList.remove('active');}});document.body.style.overflow='';window.scrollTo({top:0,behavior:'smooth'});return false;">
+    <img src="data:image/webp;base64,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" alt="Stackly" class="nav-logo-icon" style="width:auto;height:38px;object-fit:contain"/>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#" class="nav-home-btn" onclick="['homePage','productsPage','howPage','galleryPage','reviewsPage','blogPage','contactPage','plansPage','aboutPage','claimsPage'].forEach(function(id){var el=document.getElementById(id);if(el){el.classList.remove('active');}});document.body.style.overflow='';window.scrollTo({top:0,behavior:'smooth'});return false;">🏠 Home</a></li>
+    <li><a href="#" onclick="showPage('aboutPage', event)">About Us</a></li>
+    <li><a href="#" onclick="showPage('productsPage', event)">Products</a></li>
+    <li><a href="#" onclick="showPage('galleryPage', event)">Gallery</a></li>
+    <li><a href="#" onclick="showPage('reviewsPage', event)">Reviews</a></li>
+    <li><a href="#" onclick="showPage('claimsPage', event)">Claims</a></li>
+    <li><a href="#" onclick="showPage('blogPage', event)">Blog</a></li>
+    <li><a href="#" onclick="show404(event)" style="background:var(--teal);color:var(--white)!important;padding:7px 16px;border-radius:50px;font-weight:600;font-size:0.84rem;">Contact</a></li>
+  </ul>
+
+  <div class="nav-auth-group" id="authGroup">
+    <button class="btn-login" onclick="openModal('loginModal')">Log In</button>
+    <button class="btn-signup" onclick="openModal('signupModal')">Create Account</button>
+  </div>
+  <div class="nav-auth-group" id="dashGroup" style="display:none;">
+    <button class="btn-dashboard" onclick="openModal('dashboardModal')">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" fill="currentColor" opacity="0.7"/><rect x="14" y="3" width="7" height="7" rx="1" fill="currentColor"/><rect x="3" y="14" width="7" height="7" rx="1" fill="currentColor"/><rect x="14" y="14" width="7" height="7" rx="1" fill="currentColor" opacity="0.7"/></svg>
+      Dashboard
+    </button>
+  </div>
+
+  <!-- Hamburger -->
+  <button class="hamburger" id="hamburger" aria-label="Menu" onclick="toggleMobileMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ==================== MOBILE MENU ==================== -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" onclick="toggleMobileMenu()">✕</button>
+  <a href="#" onclick="toggleMobileMenu();['homePage','productsPage','howPage','galleryPage','reviewsPage','blogPage','contactPage','plansPage','aboutPage','claimsPage'].forEach(function(id){var el=document.getElementById(id);if(el){el.classList.remove('active');}});document.body.style.overflow='';window.scrollTo({top:0,behavior:'smooth'});">🏠 Home</a>
+  <a href="#" onclick="toggleMobileMenu();showPage('aboutPage',event)">About Us</a>
+  <a href="#" onclick="toggleMobileMenu();showPage('productsPage',event)">Products</a>
+  <a href="#" onclick="toggleMobileMenu();showPage('galleryPage',event)">Gallery</a>
+  <a href="#" onclick="toggleMobileMenu();showPage('reviewsPage',event)">Reviews</a>
+  <a href="#" onclick="toggleMobileMenu();showPage('claimsPage',event)">Claims</a>
+  <a href="#" onclick="toggleMobileMenu();showPage('blogPage',event)">Blog</a>
+  <a href="#" onclick="toggleMobileMenu();show404(event)">Contact</a>
+  <div class="mobile-divider"></div>
+  <button class="mobile-btn-login" onclick="toggleMobileMenu();openModal('loginModal')" id="mobileLoginBtn">Log In</button>
+  <button class="mobile-btn-signup" onclick="toggleMobileMenu();openModal('signupModal')" id="mobileSignupBtn">Create Account</button>
+  <button class="mobile-btn-dashboard" id="mobileDashBtn" onclick="toggleMobileMenu();openModal('dashboardModal')" style="display:none;">Dashboard</button>
+</div>
+
+<!-- ==================== LOGIN MODAL ==================== -->
+<div class="modal-overlay" id="loginModal" onclick="closeOnOverlay(event,'loginModal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('loginModal')">×</button>
+    <div class="modal-logo">
+      <img src="data:image/webp;base64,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" alt="Stackly" style="height:32px;width:auto;object-fit:contain"/>
+    </div>
+    <h2 class="modal-title">Welcome back</h2>
+    <p class="modal-sub">Sign in to manage your policies and claims.</p>
+    <div class="success-banner" id="loginSuccess">✓ Signed in successfully! Redirecting…</div>
+    <form id="loginForm" novalidate>
+      <div class="form-group">
+        <label>Sign In As <span class="req">*</span></label>
+        <div style="display:flex;gap:10px;margin-top:2px;">
+          <label style="flex:1;cursor:pointer;display:flex;align-items:center;gap:8px;padding:11px 14px;border:2px solid #e1e9f0;border-radius:12px;background:var(--cream);transition:all 0.2s;font-size:0.9rem;font-weight:500;color:var(--text);" id="loginTypeUserLabel">
+            <input type="radio" name="loginType" value="user" checked style="accent-color:var(--teal);width:16px;height:16px;" onchange="document.getElementById('loginTypeUserLabel').style.borderColor='var(--teal)';document.getElementById('loginTypeClientLabel').style.borderColor='#e1e9f0';document.getElementById('loginTypeUserLabel').style.background='rgba(75,191,173,0.06)';document.getElementById('loginTypeClientLabel').style.background='var(--cream)'"/>
+            👤 User
+          </label>
+          <label style="flex:1;cursor:pointer;display:flex;align-items:center;gap:8px;padding:11px 14px;border:2px solid #e1e9f0;border-radius:12px;background:var(--cream);transition:all 0.2s;font-size:0.9rem;font-weight:500;color:var(--text);" id="loginTypeClientLabel">
+            <input type="radio" name="loginType" value="client" style="accent-color:var(--teal);width:16px;height:16px;" onchange="document.getElementById('loginTypeClientLabel').style.borderColor='var(--teal)';document.getElementById('loginTypeUserLabel').style.borderColor='#e1e9f0';document.getElementById('loginTypeClientLabel').style.background='rgba(75,191,173,0.06)';document.getElementById('loginTypeUserLabel').style.background='var(--cream)'"/>
+            🏢 Client
+          </label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email Address <span class="req">*</span></label>
+        <input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="email"/>
+        <div class="field-error" id="loginEmailErr">Please enter a valid email address.</div>
+      </div>
+      <div class="form-group">
+        <label>Password <span class="req">*</span></label>
+        <div style="position:relative;">
+          <input type="password" id="loginPass" placeholder="Enter your password" autocomplete="current-password" style="width:100%;padding:12px 44px 12px 16px;border:2px solid #e1e9f0;border-radius:12px;font-size:0.92rem;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--cream);transition:border-color 0.2s,box-shadow 0.2s;outline:none;" onfocus="this.style.borderColor='var(--teal)';this.style.boxShadow='0 0 0 3px rgba(75,191,173,0.12)';this.style.background='var(--white)'" onblur="this.style.borderColor='#e1e9f0';this.style.boxShadow='none';this.style.background='var(--cream)'"/>
+          <button type="button" onclick="(function(){var f=document.getElementById('loginPass');var b=document.getElementById('loginPassEye');if(f.type==='password'){f.type='text';b.innerHTML='<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'18\' height=\'18\' fill=\'none\' viewBox=\'0 0 24 24\' stroke=\'currentColor\' stroke-width=\'2\'><path d=\'M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24\'/><line x1=\'1\' y1=\'1\' x2=\'23\' y2=\'23\'/></svg>';}else{f.type='password';b.innerHTML='<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'18\' height=\'18\' fill=\'none\' viewBox=\'0 0 24 24\' stroke=\'currentColor\' stroke-width=\'2\'><path d=\'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z\'/><circle cx=\'12\' cy=\'12\' r=\'3\'/></svg>';}})();" id="loginPassEye" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);padding:0;display:flex;align-items:center;transition:color 0.2s;" onmouseover="this.style.color='var(--navy)'" onmouseout="this.style.color='var(--muted)'">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="field-error" id="loginPassErr">Password must be at least 8 characters.</div>
+      </div>
+      <button type="submit" class="btn-form-primary">Sign In →</button>
+    </form>
+    <div class="form-divider"><span>or</span></div>
+    <div class="form-footer-link">Don't have an account? <a onclick="switchModal('loginModal','signupModal')">Create one →</a></div>
+    <div class="form-footer-link" style="margin-top:8px"><a onclick="show404(event)">Forgot password?</a></div>
+  </div>
+</div>
+
+<!-- ==================== SIGNUP MODAL ==================== -->
+<div class="modal-overlay" id="signupModal" onclick="closeOnOverlay(event,'signupModal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('signupModal')">×</button>
+    <div class="modal-logo">
+      <img src="data:image/webp;base64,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" alt="Stackly" style="height:32px;width:auto;object-fit:contain"/>
+    </div>
+    <h2 class="modal-title">Create your account</h2>
+    <p class="modal-sub">Join 2M+ families protected by Stackly.</p>
+    <div class="success-banner" id="signupSuccess">🎉 Account created! Welcome to Stackly.</div>
+    <form id="signupForm" novalidate>
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name <span class="req">*</span></label>
+          <input type="text" id="sfName" placeholder="Arjun" autocomplete="given-name"/>
+          <div class="field-error" id="sfNameErr">First name is required.</div>
+        </div>
+        <div class="form-group">
+          <label>Last Name <span class="req">*</span></label>
+          <input type="text" id="slName" placeholder="Sharma" autocomplete="family-name"/>
+          <div class="field-error" id="slNameErr">Last name is required.</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email Address <span class="req">*</span></label>
+        <input type="email" id="sEmail" placeholder="you@example.com" autocomplete="email"/>
+        <div class="field-error" id="sEmailErr">Please enter a valid email address.</div>
+      </div>
+      <div class="form-group">
+        <label>Mobile Number <span class="req">*</span></label>
+        <input type="tel" id="sPhone" placeholder="+91 98765 43210" autocomplete="tel"/>
+        <div class="field-error" id="sPhoneErr">Enter a valid 10-digit mobile number.</div>
+      </div>
+      <div class="form-group">
+        <label>Date of Birth <span class="req">*</span></label>
+        <input type="date" id="sDob" max="" autocomplete="bday"/>
+        <div class="field-error" id="sDobErr">Please enter your date of birth.</div>
+      </div>
+      <div class="form-group">
+        <label>City / Location <span class="req">*</span></label>
+        <input type="text" id="sCity" placeholder="Hyderabad" autocomplete="address-level2"/>
+        <div class="field-error" id="sCityErr">City is required.</div>
+      </div>
+      <div class="form-group">
+        <label>Insurance Interest <span class="req">*</span></label>
+        <select id="sInterest">
+          <option value="">Select insurance type…</option>
+          <option>Health Insurance</option>
+          <option>Motor Insurance</option>
+          <option>Life Insurance</option>
+          <option>Home Insurance</option>
+          <option>Travel Insurance</option>
+          <option>Multiple / Not Sure</option>
+        </select>
+        <div class="field-error" id="sInterestErr">Please select an insurance type.</div>
+      </div>
+      <div class="form-group">
+        <label>Create Password <span class="req">*</span></label>
+        <input type="password" id="sPass" placeholder="Min. 8 characters" autocomplete="new-password"/>
+        <div class="field-error" id="sPassErr">Password must be at least 8 characters.</div>
+      </div>
+      <div class="form-group">
+        <label>Confirm Password <span class="req">*</span></label>
+        <input type="password" id="sCPass" placeholder="Re-enter password" autocomplete="new-password"/>
+        <div class="field-error" id="sCPassErr">Passwords do not match.</div>
+      </div>
+      <div class="form-group">
+        <div class="checkbox-group">
+          <input type="checkbox" id="sTerms"/>
+          <span class="custom-checkbox" onclick="document.getElementById('sTerms').click()"></span>
+          <label for="sTerms">I agree to the <a onclick="show404(event)">Terms of Service</a> and <a onclick="show404(event)">Privacy Policy</a> <span class="req">*</span></label>
+        </div>
+        <div class="field-error" id="sTermsErr">You must accept the terms to continue.</div>
+      </div>
+      <div class="form-group">
+        <div class="checkbox-group">
+          <input type="checkbox" id="sMarketing" checked/>
+          <span class="custom-checkbox" onclick="document.getElementById('sMarketing').click()"></span>
+          <label for="sMarketing">Send me tips, offers, and important policy updates via email & SMS.</label>
+        </div>
+      </div>
+      <button type="submit" class="btn-form-primary">Create My Account →</button>
+    </form>
+    <div class="form-footer-link" style="margin-top:16px">Already have an account? <a onclick="switchModal('signupModal','loginModal')">Sign in</a></div>
+  </div>
+</div>
+
+<!-- ==================== DASHBOARD MODAL ==================== -->
+<div class="modal-overlay" id="dashboardModal" onclick="closeOnOverlay(event,'dashboardModal')">
+  <div class="modal dashboard-modal">
+    <button class="modal-close" onclick="closeModal('dashboardModal')" style="color:white;top:20px;right:20px;">×</button>
+    <div class="dash-header">
+      <div class="dash-header-left">
+        <h2>My Dashboard</h2>
+        <p id="dashWelcome">Welcome back, Arjun 👋</p>
+      </div>
+      <div class="dash-user-avatar" id="dashAvatar">A</div>
+    </div>
+    <div class="dash-body">
+      <div class="dash-stats">
+        <div class="dash-stat-card">
+          <div class="dash-stat-num">3</div>
+          <div class="dash-stat-label">Active Policies</div>
+        </div>
+        <div class="dash-stat-card">
+          <div class="dash-stat-num">₹75L</div>
+          <div class="dash-stat-label">Total Coverage</div>
+        </div>
+        <div class="dash-stat-card">
+          <div class="dash-stat-num">1</div>
+          <div class="dash-stat-label">Open Claim</div>
+        </div>
+      </div>
+      <div class="dash-policies">
+        <h3>Your Policies</h3>
+        <div class="dash-policy-row">
+          <div style="display:flex;align-items:center;flex:1">
+            <span class="dash-policy-icon">🏥</span>
+            <div>
+              <div class="dash-policy-name">Family Health Plus</div>
+              <div class="dash-policy-detail">₹25L cover • Renews Mar 2026</div>
+            </div>
+          </div>
+          <span class="dash-badge active">Active</span>
+          <button class="dash-btn" onclick="show404(event)" style="margin-left:10px">View</button>
+        </div>
+        <div class="dash-policy-row">
+          <div style="display:flex;align-items:center;flex:1">
+            <span class="dash-policy-icon">🚗</span>
+            <div>
+              <div class="dash-policy-name">Motor Comprehensive</div>
+              <div class="dash-policy-detail">Honda City • Renews Jun 2026</div>
+            </div>
+          </div>
+          <span class="dash-badge active">Active</span>
+          <button class="dash-btn" onclick="show404(event)" style="margin-left:10px">View</button>
+        </div>
+        <div class="dash-policy-row">
+          <div style="display:flex;align-items:center;flex:1">
+            <span class="dash-policy-icon">🏠</span>
+            <div>
+              <div class="dash-policy-name">Home Shield</div>
+              <div class="dash-policy-detail">₹50L cover • Claim #CL-2024-897 open</div>
+            </div>
+          </div>
+          <span class="dash-badge pending">Claim Pending</span>
+          <button class="dash-btn" onclick="show404(event)" style="margin-left:10px">Track</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap">
+        <button class="btn-primary" style="font-size:0.88rem;padding:10px 20px" onclick="show404(event)">+ Add Policy</button>
+        <button class="btn-secondary" style="font-size:0.88rem;padding:10px 20px" onclick="show404(event)">File a Claim</button>
+        <button class="btn-secondary" style="font-size:0.88rem;padding:10px 20px;margin-left:auto" onclick="logout()">Sign Out</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 404 PAGE ==================== -->
+<div class="page-404" id="page404">
+  <div style="font-size:4rem;margin-bottom:16px">🛡️</div>
+  <div class="page-404-num">404</div>
+  <h2>Page Not Found</h2>
+  <p>This page is still under construction. Our team is working hard to bring it to you soon!</p>
+  <button class="btn-back-home" onclick="close404()">← Back to Home</button>
+</div>
+
+<!-- ==================== HOME PAGE ==================== -->
+<div class="fullpage-overlay" id="homePage">
+  <div class="page-topbar">
+    <div class="page-logo">Stack<span>ly</span></div>
+    <button class="page-back-btn" onclick="closePage('homePage')">← Back</button>
+  </div>
+  <div class="page-hero">
+    <h1>Welcome to <em>Stackly</em></h1>
+    <p>Smart Insurance, Simply Done — protecting India's families with transparent, tech-first coverage since 2019.</p>
+  </div>
+  <div class="home-page-content">
+    <div class="section-tag">Why Choose Us</div>
+    <h2 class="section-h2" style="margin-bottom:40px">Everything you need, nothing you don't</h2>
+    <div class="home-grid">
+      <div class="home-feature-card">
+        <div class="home-feature-icon">🛡️</div>
+        <h3>Comprehensive Coverage</h3>
+        <p>From health to motor, life to home — Stackly offers all-in-one insurance solutions tailored to your lifestyle and budget. No hidden clauses.</p>
+      </div>
+      <div class="home-feature-card">
+        <div class="home-feature-icon">⚡</div>
+        <h3>Instant Claims</h3>
+        <p>Our AI-powered claims engine processes requests in under 24 hours. Real-time tracking so you always know what's happening.</p>
+      </div>
+      <div class="home-feature-card">
+        <div class="home-feature-icon">🤝</div>
+        <h3>Dedicated Support</h3>
+        <p>24/7 expert support via phone, chat, or email. Our certified advisors guide you from plan selection to claim settlement.</p>
+      </div>
+      <div class="home-feature-card">
+        <div class="home-feature-icon">📊</div>
+        <h3>Smart Dashboard</h3>
+        <p>Manage all your policies in one place. Renew, update nominees, download e-cards, and track premiums — anytime, anywhere.</p>
+      </div>
+      <div class="home-feature-card">
+        <div class="home-feature-icon">💸</div>
+        <h3>Best Price Guarantee</h3>
+        <p>We compare 40+ insurers to find you the best price. If you find it cheaper elsewhere, we'll match it — guaranteed.</p>
+      </div>
+      <div class="home-feature-card">
+        <div class="home-feature-icon">🔐</div>
+        <h3>Bank-Grade Security</h3>
+        <p>Your data is protected with 256-bit AES encryption and strict IRDAI compliance. Your privacy is our top priority.</p>
+      </div>
+    </div>
+    <div class="home-stats-row">
+      <div class="home-stat-pill"><span class="num">2M+</span><span class="lbl">Families Protected</span></div>
+      <div class="home-stat-pill"><span class="num">₹500Cr+</span><span class="lbl">Claims Settled</span></div>
+      <div class="home-stat-pill"><span class="num">98.7%</span><span class="lbl">Claim Settlement</span></div>
+      <div class="home-stat-pill"><span class="num">4.8★</span><span class="lbl">Customer Rating</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== BLOG PAGE ==================== -->
+<div class="fullpage-overlay" id="blogPage">
+  <div class="page-topbar">
+    <div class="page-logo">Stack<span>ly</span></div>
+    <button class="page-back-btn" onclick="closePage('blogPage')">← Back</button>
+  </div>
+  <div class="page-hero">
+    <h1>Stackly <em>Blog</em></h1>
+    <p>Insurance insights, tips, and guides to help you make smarter financial decisions for you and your family.</p>
+  </div>
+  <div class="page-content">
+    <div class="blog-grid">
+      <div class="blog-card">
+        <div class="blog-card-img">🏥</div>
+        <div class="blog-card-body">
+          <span class="blog-tag">Health</span>
+          <h3>Why You Need a Health Insurance Floater Plan for Your Family in 2026</h3>
+          <p>A floater plan covers all family members under a single sum insured — learn how it saves money and simplifies claims for India's families.</p>
+          <div class="blog-meta">
+            <span class="blog-author-dot"></span>
+            <span>Priya Iyer · 5 min read · Mar 2026</span>
+            <button class="blog-read-more" onclick="show404(event)">Read →</button>
+          </div>
+        </div>
+      </div>
+      <div class="blog-card">
+        <div class="blog-card-img">🚗</div>
+        <div class="blog-card-body">
+          <span class="blog-tag">Motor</span>
+          <h3>Comprehensive vs Third-Party Motor Insurance: Which Is Right for You?</h3>
+          <p>Understanding the difference can save you thousands in premiums and lakhs in uncovered repairs. Here's the complete breakdown.</p>
+          <div class="blog-meta">
+            <span class="blog-author-dot"></span>
+            <span>Arjun Mehta · 4 min read · Feb 2026</span>
+            <button class="blog-read-more" onclick="show404(event)">Read →</button>
+          </div>
+        </div>
+      </div>
+      <div class="blog-card">
+        <div class="blog-card-img">🏠</div>
+        <div class="blog-card-body">
+          <span class="blog-tag">Home</span>
+          <h3>Home Insurance in India: 7 Things Homeowners Often Miss</h3>
+          <p>Most homeowners don't realize what their policy excludes — from floods to electrical fires. Don't be caught off-guard when disaster strikes.</p>
+          <div class="blog-meta">
+            <span class="blog-author-dot"></span>
+            <span>Sneha Rao · 6 min read · Jan 2026</span>
+            <button class="blog-read-more" onclick="show404(event)">Read →</button>
+          </div>
+        </div>
+      </div>
+      <div class="blog-card">
+        <div class="blog-card-img">✈️</div>
+        <div class="blog-card-body">
+          <span class="blog-tag">Travel</span>
+          <h3>Travel Smart: How to Pick the Best International Travel Insurance</h3>
+          <p>Medical emergencies abroad can cost ₹50 lakh+. Learn how to compare travel plans, what's covered, and the best options for Indian travelers.</p>
+          <div class="blog-meta">
+            <span class="blog-author-dot"></span>
+            <span>Rohan Nair · 7 min read · Dec 2025</span>
+            <button class="blog-read-more" onclick="show404(event)">Read →</button>
+          </div>
+        </div>
+      </div>
+      <div class="blog-card">
+        <div class="blog-card-img">💰</div>
+        <div class="blog-card-body">
+          <span class="blog-tag">Finance</span>
+          <h3>Tax Benefits of Insurance: Section 80C, 80D & More Explained</h3>
+          <p>The right insurance policy can save you up to ₹1.5 lakh in taxes every year. Here's how to maximise your deductions legally.</p>
+          <div class="blog-meta">
+            <span class="blog-author-dot"></span>
+            <span>Kavya Sharma · 5 min read · Nov 2025</span>
+            <button class="blog-read-more" onclick="show404(event)">Read →</button>
+          </div>
+        </div>
+      </div>
+      <div class="blog-card">
+        <div class="blog-card-img">🤖</div>
+        <div class="blog-card-body">
+          <span class="blog-tag">Tech</span>
+          <h3>How AI is Revolutionising Insurance Claims in India</h3>
+          <p>Stackly's AI processes claims 10x faster than traditional methods. Learn how machine learning is transforming the insurance landscape.</p>
+          <div class="blog-meta">
+            <span class="blog-author-dot"></span>
+            <span>Dev Anand · 8 min read · Oct 2025</span>
+            <button class="blog-read-more" onclick="show404(event)">Read →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== CONTACT PAGE ==================== -->
+<div class="fullpage-overlay" id="contactPage">
+  <div class="page-topbar">
+    <div class="page-logo">Stack<span>ly</span></div>
+    <button class="page-back-btn" onclick="closePage('contactPage')">← Back</button>
+  </div>
+  <div class="page-hero">
+    <h1>Get in <em>Touch</em></h1>
+    <p>Our insurance advisors are available 24/7. Reach out via your preferred channel — we're always here to help.</p>
+  </div>
+  <div class="page-content">
+    <div class="contact-grid">
+      <div class="contact-info-section">
+        <h2>We'd love to hear from you</h2>
+        <p>Whether it's a quick question about your policy, help with a claim, or advice on the right coverage — our team of certified advisors is ready to assist.</p>
+        <div class="contact-method">
+          <div class="contact-method-icon">📞</div>
+          <div>
+            <div class="contact-method-title">Toll-Free Helpline</div>
+            <div class="contact-method-val"><a href="#" onclick="show404(event)">1800 6655 7889</a> — 24/7, all days</div>
+          </div>
+        </div>
+        <div class="contact-method">
+          <div class="contact-method-icon">🌐</div>
+          <div>
+            <div class="contact-method-title">Website</div>
+            <div class="contact-method-val"><a href="#" onclick="show404(event)">www.thestacklyinsurance.com</a></div>
+          </div>
+        </div>
+        <div class="contact-method">
+          <div class="contact-method-icon">✉️</div>
+          <div>
+            <div class="contact-method-title">Email Support</div>
+            <div class="contact-method-val"><a href="mailto:hello@thestacklyinsurance.com">hello@thestacklyinsurance.com</a></div>
+          </div>
+        </div>
+        <div class="contact-method">
+          <div class="contact-method-icon">📍</div>
+          <div>
+            <div class="contact-method-title">Head Office</div>
+            <div class="contact-method-val">Level 12, Cyber Towers, HITEC City, Hyderabad — 500081</div>
+          </div>
+        </div>
+        <div class="contact-method">
+          <div class="contact-method-icon">💬</div>
+          <div>
+            <div class="contact-method-title">Live Chat</div>
+            <div class="contact-method-val">Available on the dashboard — average response 2 min</div>
+          </div>
+        </div>
+      </div>
+      <div class="contact-form-card">
+        <h3>Send us a message</h3>
+        <p class="sub">We typically respond within 2 business hours.</p>
+        <div class="contact-success" id="contactSuccess">✓ Message sent! We'll get back to you soon.</div>
+        <div class="form-group">
+          <label>Full Name <span class="req">*</span></label>
+          <input type="text" id="cName" placeholder="Arjun Sharma"/>
+          <div class="field-error" id="cNameErr">Name is required.</div>
+        </div>
+        <div class="form-group">
+          <label>Email Address <span class="req">*</span></label>
+          <input type="email" id="cEmail" placeholder="you@example.com"/>
+          <div class="field-error" id="cEmailErr">Please enter a valid email.</div>
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="cPhone" placeholder="+91 98765 43210"/>
+        </div>
+        <div class="form-group">
+          <label>Subject <span class="req">*</span></label>
+          <select id="cSubject">
+            <option value="">Select a topic…</option>
+            <option>New Policy Enquiry</option>
+            <option>Claim Assistance</option>
+            <option>Policy Renewal</option>
+            <option>Premium Payment</option>
+            <option>Grievance / Complaint</option>
+            <option>Other</option>
+          </select>
+          <div class="field-error" id="cSubjectErr">Please select a subject.</div>
+        </div>
+        <div class="form-group">
+          <label>Message <span class="req">*</span></label>
+          <textarea id="cMsg" rows="4" placeholder="Describe your query here…" style="width:100%;padding:12px 16px;border:2px solid #e1e9f0;border-radius:12px;font-size:0.92rem;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--cream);outline:none;resize:vertical;transition:border-color 0.2s,box-shadow 0.2s;" onfocus="this.style.borderColor='var(--teal)';this.style.boxShadow='0 0 0 3px rgba(75,191,173,0.12)';this.style.background='var(--white)'" onblur="this.style.borderColor='#e1e9f0';this.style.boxShadow='none';this.style.background='var(--cream)'"></textarea>
+          <div class="field-error" id="cMsgErr">Please enter your message.</div>
+        </div>
+        <button type="button" class="btn-form-primary" onclick="submitContactAndRedirect()">Send Message →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ==================== PRODUCTS PAGE ==================== -->
+<div class="fullpage-overlay" id="productsPage">
+  <div class="page-topbar">
+    <div class="page-logo-wrap">
+      <span class="page-logo">Stack<span>ly</span></span>
+    </div>
+    <button class="page-back-btn" onclick="closePage('productsPage')">← Back</button>
+  </div>
+  <div class="page-hero">
+    <h1>Our <em>Products</em></h1>
+    <p>Coverage for every chapter of your life — from health to home, designed for real people.</p>
+  </div>
+  <div class="page-content">
+    <div class="products-grid">
+      <div class="product-card">
+        <img class="product-card-img" src="https://images.unsplash.com/photo-1576765608622-067973a79f53?w=600&q=80&fm=webp&fit=crop" alt="Health Insurance"/>
+        <div class="product-card-body">
+          <div class="product-icon-wrap">🏥</div>
+          <div class="product-card-title">Health Insurance</div>
+          <p class="product-card-desc">Comprehensive health plans covering hospitalization, OPD, and wellness. Cashless across 10,000+ hospitals.</p>
+          <button class="product-card-link" onclick="showPage('plansPage', event)">Explore Plans →</button>
+        </div>
+      </div>
+      <div class="product-card">
+        <img class="product-card-img" src="https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=600&q=80&fm=webp&fit=crop" alt="Motor Insurance"/>
+        <div class="product-card-body">
+          <div class="product-icon-wrap">🚗</div>
+          <div class="product-card-title">Motor Insurance</div>
+          <p class="product-card-desc">Protect your vehicle with third-party or comprehensive cover. Instant renewal, quick roadside assistance.</p>
+          <button class="product-card-link" onclick="showPage('plansPage', event)">Explore Plans →</button>
+        </div>
+      </div>
+      <div class="product-card">
+        <img class="product-card-img" src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=600&q=80&fm=webp&fit=crop" alt="Home Insurance"/>
+        <div class="product-card-body">
+          <div class="product-icon-wrap">🏠</div>
+          <div class="product-card-title">Home Insurance</div>
+          <p class="product-card-desc">Guard your home against fire, flood, and theft. Your sanctuary deserves the best protection.</p>
+          <button class="product-card-link" onclick="showPage('plansPage', event)">Explore Plans →</button>
+        </div>
+      </div>
+      <div class="product-card">
+        <img class="product-card-img" src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&q=80&fm=webp&fit=crop" alt="Life Insurance"/>
+        <div class="product-card-body">
+          <div class="product-icon-wrap">👨‍👩‍👧</div>
+          <div class="product-card-title">Life Insurance</div>
+          <p class="product-card-desc">Secure your family's future with term, whole life, and endowment plans designed for peace of mind.</p>
+          <button class="product-card-link" onclick="showPage('plansPage', event)">Explore Plans →</button>
+        </div>
+      </div>
+      <div class="product-card">
+        <img class="product-card-img" src="https://images.unsplash.com/photo-1488085061387-422e29b40080?w=600&q=80&fm=webp&fit=crop" alt="Travel Insurance"/>
+        <div class="product-card-body">
+          <div class="product-icon-wrap">✈️</div>
+          <div class="product-card-title">Travel Insurance</div>
+          <p class="product-card-desc">Medical emergencies abroad covered. Trip cancellations, baggage loss, emergency evacuation — all included.</p>
+          <button class="product-card-link" onclick="showPage('plansPage', event)">Explore Plans →</button>
+        </div>
+      </div>
+      <div class="product-card">
+        <img class="product-card-img" src="https://images.unsplash.com/photo-1560472355-536de3962603?w=600&q=80&fm=webp&fit=crop" alt="Business Insurance"/>
+        <div class="product-card-body">
+          <div class="product-icon-wrap">💼</div>
+          <div class="product-card-title">Business Insurance</div>
+          <p class="product-card-desc">Protect your enterprise from liability, property damage, and business interruptions. Tailored for SMEs and corporates.</p>
+          <button class="product-card-link" onclick="showPage('plansPage', event)">Explore Plans →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== HOW IT WORKS PAGE ==================== -->
+<div class="fullpage-overlay" id="howPage">
+  <div class="page-topbar">
+    <div class="page-logo-wrap">
+      <span class="page-logo">Stack<span>ly</span></span>
+    </div>
+    <button class="page-back-btn" onclick="closePage('howPage')">← Back</button>
+  </div>
+  <div class="page-hero">
+    <h1>How It <em>Works</em></h1>
+    <p>No paperwork nightmares. No hidden clauses. Just clear, fast, human-first insurance in 3 easy steps.</p>
+  </div>
+  <div class="page-content">
+    <div class="steps-grid" style="margin-bottom:60px">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-icon">🔍</div>
+        <div class="step-title">Compare Plans</div>
+        <p class="step-desc">Browse and compare policies side-by-side. Smart filters help you find the perfect fit for your needs and budget. Takes just 2 minutes.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-icon">✏️</div>
+        <div class="step-title">Customize & Buy</div>
+        <p class="step-desc">Tailor your coverage with add-ons. Pay securely online in minutes — no agent visits needed. Your policy is active instantly.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-icon">⚡</div>
+        <div class="step-title">Claim Instantly</div>
+        <p class="step-desc">File claims via app or web. Our AI-powered system ensures quick, hassle-free settlements within 24 hours.</p>
+      </div>
+    </div>
+    <div style="background:var(--navy);border-radius:24px;padding:48px;text-align:center;margin-top:0">
+      <div class="section-tag" style="color:var(--teal);text-align:center">Why Stackly</div>
+      <h2 class="section-h2" style="color:var(--white);text-align:center;margin-bottom:32px">Built different, for you</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;text-align:left">
+        <div style="background:rgba(255,255,255,0.06);border-radius:16px;padding:24px">
+          <div style="font-size:1.8rem;margin-bottom:12px">🤖</div>
+          <div style="font-family:'Sora',sans-serif;font-weight:700;color:var(--white);margin-bottom:8px">AI-Powered Claims</div>
+          <p style="font-size:0.85rem;color:rgba(255,255,255,0.55);line-height:1.6">Intelligent claim processing that reduces settlement time by 80% compared to traditional insurers.</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.06);border-radius:16px;padding:24px">
+          <div style="font-size:1.8rem;margin-bottom:12px">🔒</div>
+          <div style="font-family:'Sora',sans-serif;font-weight:700;color:var(--white);margin-bottom:8px">Zero Hidden Fees</div>
+          <p style="font-size:0.85rem;color:rgba(255,255,255,0.55);line-height:1.6">We show you the real price upfront. No surprise charges, no fine-print traps. Transparent billing always.</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.06);border-radius:16px;padding:24px">
+          <div style="font-size:1.8rem;margin-bottom:12px">📱</div>
+          <div style="font-family:'Sora',sans-serif;font-weight:700;color:var(--white);margin-bottom:8px">All in One App</div>
+          <p style="font-size:0.85rem;color:rgba(255,255,255,0.55);line-height:1.6">Manage policies, file claims, download e-cards and chat with advisors — all from your phone.</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.06);border-radius:16px;padding:24px">
+          <div style="font-size:1.8rem;margin-bottom:12px">🏆</div>
+          <div style="font-family:'Sora',sans-serif;font-weight:700;color:var(--white);margin-bottom:8px">98.4% Settlement Rate</div>
+          <p style="font-size:0.85rem;color:rgba(255,255,255,0.55);line-height:1.6">One of India's highest claim settlement ratios, verified by IRDAI. Your claim is in safe hands.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== GALLERY PAGE ==================== -->
+<div class="fullpage-overlay" id="galleryPage" style="background:var(--navy-deep)">
+  <div class="page-topbar">
+    <div class="page-logo-wrap">
+      <span class="page-logo">Stack<span>ly</span></span>
+    </div>
+    <button class="page-back-btn" onclick="closePage('galleryPage')">← Back</button>
+  </div>
+  <div class="page-hero">
+    <h1>Life, <em>Covered</em></h1>
+    <p>Every moment worth protecting — from adventures to everyday moments, Stackly is there through every chapter.</p>
+  </div>
+  <div class="page-content" style="background:var(--navy-deep)">
+    <div class="gallery-grid" style="margin-bottom:40px">
+      <div class="gallery-item">
+        <img class="gallery-img" src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80&fm=webp&fit=crop" alt="Adventures Protected"/>
+        <div class="gallery-overlay"><span class="gallery-caption">🏔️ Adventures Protected</span></div>
+      </div>
+      <div class="gallery-item">
+        <img class="gallery-img" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80&fm=webp&fit=crop" alt="Happy family"/>
+        <div class="gallery-overlay"><span class="gallery-caption">👨‍👩‍👧 Family First</span></div>
+      </div>
+      <div class="gallery-item">
+        <img class="gallery-img" src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=600&q=80&fm=webp&fit=crop" alt="City life"/>
+        <div class="gallery-overlay"><span class="gallery-caption">🏙️ Urban Living</span></div>
+      </div>
+      <div class="gallery-item">
+        <img class="gallery-img" src="https://images.unsplash.com/photo-1464983953574-0892a716854b?w=600&q=80&fm=webp&fit=crop" alt="Nature"/>
+        <div class="gallery-overlay"><span class="gallery-caption">🌿 Peace of Mind</span></div>
+      </div>
+      <div class="gallery-item">
+        <img class="gallery-img" src="https://images.unsplash.com/photo-1488085061387-422e29b40080?w=600&q=80&fm=webp&fit=crop" alt="Road trip"/>
+        <div class="gallery-overlay"><span class="gallery-caption">🚗 Road Trips, Covered</span></div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px">
+      <div style="position:relative;border-radius:20px;overflow:hidden;height:200px">
+        <img style="width:100%;height:100%;object-fit:cover" src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&q=80&fm=webp&fit=crop" alt="Family"/>
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.6) 0%,transparent 60%);display:flex;align-items:flex-end;padding:16px">
+          <span style="color:white;font-weight:600;font-size:0.9rem">👶 Newborns & Young Families</span>
+        </div>
+      </div>
+      <div style="position:relative;border-radius:20px;overflow:hidden;height:200px">
+        <img style="width:100%;height:100%;object-fit:cover" src="https://images.unsplash.com/photo-1560472355-536de3962603?w=600&q=80&fm=webp&fit=crop" alt="Business"/>
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.6) 0%,transparent 60%);display:flex;align-items:flex-end;padding:16px">
+          <span style="color:white;font-weight:600;font-size:0.9rem">💼 Entrepreneurs & SMEs</span>
+        </div>
+      </div>
+      <div style="position:relative;border-radius:20px;overflow:hidden;height:200px">
+        <img style="width:100%;height:100%;object-fit:cover" src="https://images.unsplash.com/photo-1576765608622-067973a79f53?w=600&q=80&fm=webp&fit=crop" alt="Healthcare"/>
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.6) 0%,transparent 60%);display:flex;align-items:flex-end;padding:16px">
+          <span style="color:white;font-weight:600;font-size:0.9rem">🏥 Healthcare & Wellness</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== REVIEWS PAGE ==================== -->
+<div class="fullpage-overlay" id="reviewsPage">
+  <div class="page-topbar">
+    <div class="page-logo-wrap">
+      <span class="page-logo">Stack<span>ly</span></span>
+    </div>
+    <button class="page-back-btn" onclick="closePage('reviewsPage')">← Back</button>
+  </div>
+  <div class="page-hero">
+    <h1>Customer <em>Reviews</em></h1>
+    <p>Trusted by 2M+ families. Real stories from real people who found clarity and comfort with Stackly.</p>
+  </div>
+  <div class="page-content">
+    <div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:48px;justify-content:center">
+      <div style="text-align:center;background:var(--navy);border-radius:20px;padding:24px 40px">
+        <div style="font-family:'Sora',sans-serif;font-size:2.4rem;font-weight:800;color:var(--teal)">4.8★</div>
+        <div style="font-size:0.82rem;color:rgba(255,255,255,0.6)">Average Rating</div>
+      </div>
+      <div style="text-align:center;background:var(--navy);border-radius:20px;padding:24px 40px">
+        <div style="font-family:'Sora',sans-serif;font-size:2.4rem;font-weight:800;color:var(--teal)">2M+</div>
+        <div style="font-size:0.82rem;color:rgba(255,255,255,0.6)">Happy Customers</div>
+      </div>
+      <div style="text-align:center;background:var(--navy);border-radius:20px;padding:24px 40px">
+        <div style="font-family:'Sora',sans-serif;font-size:2.4rem;font-weight:800;color:var(--teal)">98.4%</div>
+        <div style="font-size:0.82rem;color:rgba(255,255,255,0.6)">Claim Settlement</div>
+      </div>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <div class="testi-quote">"</div>
+        <p class="testi-text">Stackly made buying health insurance actually enjoyable. The comparison tool is a game-changer and my claim was settled in just 18 hours!</p>
+        <div class="testi-author">
+          <div class="testi-avatar">RK</div>
+          <div><div class="testi-name">Rajesh Kumar</div><div class="testi-role">Software Engineer, Hyderabad</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <div class="testi-quote">"</div>
+        <p class="testi-text">I was skeptical at first, but Stackly's customer support team walked me through every detail. My family is fully protected and I sleep better now.</p>
+        <div class="testi-author">
+          <div class="testi-avatar">PM</div>
+          <div><div class="testi-name">Priya Mehra</div><div class="testi-role">Teacher, Bangalore</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <div class="testi-quote">"</div>
+        <p class="testi-text">Renewing motor insurance used to take days. With Stackly it took literally 4 minutes. The app is beautiful and everything just works.</p>
+        <div class="testi-author">
+          <div class="testi-avatar">AS</div>
+          <div><div class="testi-name">Arjun Sharma</div><div class="testi-role">Business Owner, Delhi</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <div class="testi-quote">"</div>
+        <p class="testi-text">Filed a home insurance claim after water damage. The entire process was digital, and the money was in my account in under 20 hours. Unbelievable!</p>
+        <div class="testi-author">
+          <div class="testi-avatar">SN</div>
+          <div><div class="testi-name">Sneha Nair</div><div class="testi-role">Homeowner, Pune</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <div class="testi-quote">"</div>
+        <p class="testi-text">The maternity cover on my premium plan was absolutely seamless. Every hospital visit was cashless. Stackly is now a permanent part of my family's life.</p>
+        <div class="testi-author">
+          <div class="testi-avatar">VR</div>
+          <div><div class="testi-name">Vijaya Rao</div><div class="testi-role">Doctor, Chennai</div></div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <div class="testi-quote">"</div>
+        <p class="testi-text">Best price guaranteed is real — they actually matched a competitor's quote and gave me better terms. The advisors are knowledgeable and patient.</p>
+        <div class="testi-author">
+          <div class="testi-avatar">KP</div>
+          <div><div class="testi-name">Kiran Patel</div><div class="testi-role">CA, Mumbai</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PLANS PAGE ==================== -->
+<div class="fullpage-overlay plans-page" id="plansPage">
+  <div class="page-topbar">
+    <div class="page-logo">Stack<span>ly</span></div>
+    <button class="page-back-btn" onclick="closePage('plansPage')">← Back</button>
+  </div>
+  <div class="page-hero">
+    <h1>Choose Your <em>Plan</em></h1>
+    <p>Simple, transparent pricing. No hidden fees. Cancel or upgrade any time. All plans include a 30-day free trial.</p>
+  </div>
+  <div class="page-content">
+    <div class="plans-grid">
+
+      <!-- BASIC -->
+      <div class="plan-card">
+        <div class="plan-name">Basic</div>
+        <div class="plan-tagline">Essential protection for individuals</div>
+        <div class="plan-price">
+          <span class="plan-currency">₹</span>
+          <span class="plan-amount">499</span>
+        </div>
+        <div class="plan-period">per month · billed annually</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li><span class="plan-check">✓</span> Health cover up to ₹3 Lakh</li>
+          <li><span class="plan-check">✓</span> 1 covered member (self)</li>
+          <li><span class="plan-check">✓</span> Cashless at 5,000+ hospitals</li>
+          <li><span class="plan-check">✓</span> Accident & disability cover</li>
+          <li><span class="plan-check">✓</span> 24/7 teleconsultation (unlimited)</li>
+          <li><span class="plan-check">✓</span> Annual health check-up (1x)</li>
+          <li><span class="plan-cross">✗</span> Critical illness rider</li>
+          <li><span class="plan-cross">✗</span> Maternity cover</li>
+          <li><span class="plan-cross">✗</span> International coverage</li>
+          <li><span class="plan-cross">✗</span> Dedicated claims advisor</li>
+        </ul>
+        <button class="btn-plan" onclick="choosePlan('Basic', '₹499/mo')">Choose Basic Plan</button>
+        <p class="plan-note">No credit card required for trial</p>
+      </div>
+
+      <!-- PREMIUM (Popular) -->
+      <div class="plan-card popular">
+        <div class="plan-popular-badge">⭐ Most Popular</div>
+        <div class="plan-name">Premium</div>
+        <div class="plan-tagline">Complete coverage for families</div>
+        <div class="plan-price">
+          <span class="plan-currency">₹</span>
+          <span class="plan-amount">1,299</span>
+        </div>
+        <div class="plan-period">per month · billed annually</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li><span class="plan-check">✓</span> Health cover up to ₹10 Lakh</li>
+          <li><span class="plan-check">✓</span> Up to 5 family members</li>
+          <li><span class="plan-check">✓</span> Cashless at 10,000+ hospitals</li>
+          <li><span class="plan-check">✓</span> Accident & disability cover</li>
+          <li><span class="plan-check">✓</span> 24/7 teleconsultation (unlimited)</li>
+          <li><span class="plan-check">✓</span> Annual health check-up (4x)</li>
+          <li><span class="plan-check">✓</span> Critical illness rider (34 illnesses)</li>
+          <li><span class="plan-check">✓</span> Maternity cover (₹75,000)</li>
+          <li><span class="plan-cross">✗</span> International coverage</li>
+          <li><span class="plan-cross">✗</span> Dedicated claims advisor</li>
+        </ul>
+        <button class="btn-plan primary-plan" onclick="choosePlan('Premium', '₹1,299/mo')">Choose Premium Plan</button>
+        <p class="plan-note">Save ₹3,600 vs monthly billing</p>
+      </div>
+
+      <!-- ELITE -->
+      <div class="plan-card">
+        <div class="plan-name">Elite</div>
+        <div class="plan-tagline">Premium protection, globally</div>
+        <div class="plan-price">
+          <span class="plan-currency">₹</span>
+          <span class="plan-amount">2,999</span>
+        </div>
+        <div class="plan-period">per month · billed annually</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li><span class="plan-check">✓</span> Health cover up to ₹1 Crore</li>
+          <li><span class="plan-check">✓</span> Entire family (unlimited members)</li>
+          <li><span class="plan-check">✓</span> Cashless at 15,000+ hospitals</li>
+          <li><span class="plan-check">✓</span> Accident & disability cover</li>
+          <li><span class="plan-check">✓</span> 24/7 teleconsultation (unlimited)</li>
+          <li><span class="plan-check">✓</span> Annual health check-up (unlimited)</li>
+          <li><span class="plan-check">✓</span> Critical illness rider (60 illnesses)</li>
+          <li><span class="plan-check">✓</span> Maternity cover (₹2,00,000)</li>
+          <li><span class="plan-check">✓</span> International emergency coverage</li>
+          <li><span class="plan-check">✓</span> Dedicated claims advisor</li>
+        </ul>
+        <button class="btn-plan" onclick="choosePlan('Elite', '₹2,999/mo')">Choose Elite Plan</button>
+        <p class="plan-note">Our most comprehensive offering</p>
+      </div>
+
+    </div>
+    <div class="plans-compare-note">
+      💬 Not sure which plan is right for you? <strong>Call 1800 6655 7889</strong> for a free consultation with our advisors — available 24/7, no sales pressure.
+    </div>
+  </div>
+</div>
+
+
+<section id="hero">
+  <div class="hero-text">
+    <div class="hero-badge"><span class="dot"></span> Trusted by 2M+ Families</div>
+    <h1 class="hero-h1">Insurance that <em>actually</em> makes sense</h1>
+    <p class="hero-sub">Stackly brings clarity to your coverage. Compare, customize, and claim — all in one place. Protecting what matters most, naturally.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="openModal('signupModal')">Get Free Quote →</button>
+      <button class="btn-secondary" onclick="showPage('plansPage', event)">Explore Plans</button>
+      <a href="#how" class="btn-secondary">How It Works</a>
+    </div>
+  </div>
+  <div class="hero-image-wrap">
+    <img
+      class="hero-img-main"
+      src="https://images.unsplash.com/photo-1560472355-536de3962603?w=800&q=80&fm=webp&fit=crop"
+      alt="Happy family protected by Stackly insurance"
+      loading="eager"
+    />
+    <div class="hero-float-card card1">
+      <div class="float-icon green">🛡️</div>
+      <div>
+        <div class="float-label">Active Coverage</div>
+        <div class="float-value">₹50L Protected</div>
+      </div>
+    </div>
+    <div class="hero-float-card card2">
+      <div class="float-icon orange">⚡</div>
+      <div>
+        <div class="float-label">Claim Speed</div>
+        <div class="float-value">24hr Settlement</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== STATS ==================== -->
+<div class="stats-strip reveal">
+  <div class="stat-item"><div class="stat-num">2M+</div><div class="stat-label">Happy Customers</div></div>
+  <div class="stat-item"><div class="stat-num">₹120Cr</div><div class="stat-label">Claims Settled</div></div>
+  <div class="stat-item"><div class="stat-num">98.4%</div><div class="stat-label">Claim Approval Rate</div></div>
+  <div class="stat-item"><div class="stat-num">24hrs</div><div class="stat-label">Avg Settlement Time</div></div>
+  <div class="stat-item"><div class="stat-num">50+</div><div class="stat-label">Plan Options</div></div>
+</div>
+
+<!-- ==================== PRODUCTS ==================== -->
+<section id="products">
+  <div class="section-header">
+    <div class="section-tag">What We Offer</div>
+    <h2 class="section-h2">Coverage for every chapter<br>of your life</h2>
+    <p class="section-sub">From health to home, Stackly has thoughtfully designed plans that fit real life — not just the fine print.</p>
+  </div>
+  <div class="products-grid">
+    <div class="product-card reveal">
+      <img class="product-card-img" src="https://images.unsplash.com/photo-1576765608622-067973a79f53?w=600&q=80&fm=webp&fit=crop" alt="Health Insurance"/>
+      <div class="product-card-body">
+        <div class="product-icon-wrap">🏥</div>
+        <div class="product-card-title">Health Insurance</div>
+        <p class="product-card-desc">Comprehensive health plans covering hospitalization, OPD, and wellness. Cashless across 10,000+ hospitals.</p>
+        <button class="product-card-link" onclick="showPage('plansPage', event)">Explore Plans →</button>
+      </div>
+    </div>
+    <div class="product-card reveal">
+      <img class="product-card-img" src="https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=600&q=80&fm=webp&fit=crop" alt="Motor Insurance"/>
+      <div class="product-card-body">
+        <div class="product-icon-wrap">🚗</div>
+        <div class="product-card-title">Motor Insurance</div>
+        <p class="product-card-desc">Protect your vehicle with third-party or comprehensive cover. Instant renewal, quick roadside assistance.</p>
+        <button class="product-card-link" onclick="showPage('plansPage', event)">Explore Plans →</button>
+      </div>
+    </div>
+    <div class="product-card reveal">
+      <img class="product-card-img" src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=600&q=80&fm=webp&fit=crop" alt="Home Insurance"/>
+      <div class="product-card-body">
+        <div class="product-icon-wrap">🏠</div>
+        <div class="product-card-title">Home Insurance</div>
+        <p class="product-card-desc">Guard your home against fire, flood, and theft. Your sanctuary deserves the best protection.</p>
+        <button class="product-card-link" onclick="showPage('plansPage', event)">Explore Plans →</button>
+      </div>
+    </div>
+    <div class="product-card reveal">
+      <img class="product-card-img" src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&q=80&fm=webp&fit=crop" alt="Life Insurance"/>
+      <div class="product-card-body">
+        <div class="product-icon-wrap">👨‍👩‍👧</div>
+        <div class="product-card-title">Life Insurance</div>
+        <p class="product-card-desc">Secure your family's future with term, whole life, and endowment plans designed for peace of mind.</p>
+        <button class="product-card-link" onclick="showPage('plansPage', event)">Explore Plans →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== HOW IT WORKS ==================== -->
+<section id="how">
+  <div class="section-header center">
+    <div class="section-tag">Simple Process</div>
+    <h2 class="section-h2">Get covered in 3 easy steps</h2>
+    <p class="section-sub">No paperwork nightmares. No hidden clauses. Just clear, fast, human-first insurance.</p>
+  </div>
+  <div class="steps-grid">
+    <div class="step-card reveal">
+      <div class="step-num">1</div>
+      <div class="step-icon">🔍</div>
+      <div class="step-title">Compare Plans</div>
+      <p class="step-desc">Browse and compare policies side-by-side. Smart filters help you find the perfect fit for your needs and budget.</p>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num">2</div>
+      <div class="step-icon">✏️</div>
+      <div class="step-title">Customize & Buy</div>
+      <p class="step-desc">Tailor your coverage with add-ons. Pay securely online in minutes — no agent visits needed.</p>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-num">3</div>
+      <div class="step-icon">⚡</div>
+      <div class="step-title">Claim Instantly</div>
+      <p class="step-desc">File claims via app or web. Our AI-powered system ensures quick, hassle-free settlements within 24 hours.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== GALLERY ==================== -->
+<section id="gallery">
+  <div class="section-header reveal">
+    <div class="section-tag">Life, Covered</div>
+    <h2 class="section-h2">Every moment worth protecting</h2>
+    <p class="section-sub">From adventures to everyday moments — Stackly is there through every chapter.</p>
+  </div>
+  <div class="gallery-grid reveal">
+    <div class="gallery-item">
+      <img class="gallery-img" src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&q=80&fm=webp&fit=crop" alt="Adventures Protected"/>
+      <div class="gallery-overlay"><span class="gallery-caption">🏔️ Adventures Protected</span></div>
+    </div>
+    <div class="gallery-item">
+      <img class="gallery-img" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80&fm=webp&fit=crop" alt="Happy family"/>
+      <div class="gallery-overlay"><span class="gallery-caption">👨‍👩‍👧 Family First</span></div>
+    </div>
+    <div class="gallery-item">
+      <img class="gallery-img" src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=600&q=80&fm=webp&fit=crop" alt="City life"/>
+      <div class="gallery-overlay"><span class="gallery-caption">🏙️ Urban Living</span></div>
+    </div>
+    <div class="gallery-item">
+      <img class="gallery-img" src="https://images.unsplash.com/photo-1464983953574-0892a716854b?w=600&q=80&fm=webp&fit=crop" alt="Nature"/>
+      <div class="gallery-overlay"><span class="gallery-caption">🌿 Peace of Mind</span></div>
+    </div>
+    <div class="gallery-item">
+      <img class="gallery-img" src="https://images.unsplash.com/photo-1488085061387-422e29b40080?w=600&q=80&fm=webp&fit=crop" alt="Road trip"/>
+      <div class="gallery-overlay"><span class="gallery-caption">🚗 Road Trips, Covered</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TESTIMONIALS ==================== -->
+<section id="testimonials">
+  <div class="section-header center">
+    <div class="section-tag">What People Say</div>
+    <h2 class="section-h2">Trusted by millions,<br>loved by all</h2>
+    <p class="section-sub">Real stories from real people who found clarity and comfort with Stackly.</p>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testi-card reveal">
+      <div class="stars">★★★★★</div>
+      <div class="testi-quote">"</div>
+      <p class="testi-text">Stackly made buying health insurance actually enjoyable. The comparison tool is a game-changer and my claim was settled in just 18 hours!</p>
+      <div class="testi-author">
+        <div class="testi-avatar">RK</div>
+        <div><div class="testi-name">Rajesh Kumar</div><div class="testi-role">Software Engineer, Hyderabad</div></div>
+      </div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="stars">★★★★★</div>
+      <div class="testi-quote">"</div>
+      <p class="testi-text">I was skeptical at first, but Stackly's customer support team walked me through every detail. My family is fully protected and I sleep better now.</p>
+      <div class="testi-author">
+        <div class="testi-avatar">PM</div>
+        <div><div class="testi-name">Priya Mehra</div><div class="testi-role">Teacher, Bangalore</div></div>
+      </div>
+    </div>
+    <div class="testi-card reveal">
+      <div class="stars">★★★★★</div>
+      <div class="testi-quote">"</div>
+      <p class="testi-text">Renewing motor insurance used to take days. With Stackly it took literally 4 minutes. The app is beautiful and everything just works.</p>
+      <div class="testi-author">
+        <div class="testi-avatar">AS</div>
+        <div><div class="testi-name">Arjun Sharma</div><div class="testi-role">Business Owner, Delhi</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== CTA ==================== -->
+<section id="cta">
+  <div class="section-tag" style="color:var(--teal)">Start Today</div>
+  <h2 class="section-h2">Get your free quote in 60 seconds</h2>
+  <p class="section-sub">No spam. No hidden fees. Just honest insurance built for real life.</p>
+  <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+    <button class="btn-primary" style="font-size:1rem;padding:16px 40px" onclick="openModal('signupModal')">Get Free Quote Now →</button>
+    <button class="btn-secondary" style="font-size:1rem;padding:16px 40px;color:white;border-color:rgba(255,255,255,0.4)" onclick="show404(event)">📞 Call Us</button>
+  </div>
+</section>
+
+<!-- ==================== FOOTER ==================== -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a class="nav-logo" href="#" id="footer-home" style="margin-bottom:0">
+
+        <img src="data:image/webp;base64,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" alt="Stackly" style="height:48px;width:auto;object-fit:contain"/>
+      </a>
+      <p>Smart Insurance, Simply Done. Protecting India's families with transparent, tech-first coverage since 2019.</p>
+      <div style="margin-top:18px;display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;font-size:0.85rem;color:rgba(255,255,255,0.7);">
+          <span style="font-size:1rem;">📞</span>
+          <span>Toll-Free: <a href="#" onclick="show404(event)" style="color:var(--teal);font-weight:600;text-decoration:none;">1800 6655 7889</a> <span style="color:rgba(255,255,255,0.35);font-size:0.78rem;">(24/7, All Days)</span></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:0.85rem;color:rgba(255,255,255,0.7);">
+          <span style="font-size:1rem;">🌐</span>
+          <span><a href="#" onclick="show404(event)" style="color:var(--teal);font-weight:600;text-decoration:none;">www.thestacklyinsurance.com</a></span>
+        </div>
+        <div style="display:flex;align-items:flex-start;gap:10px;font-size:0.85rem;color:rgba(255,255,255,0.7);">
+          <span style="font-size:1rem;margin-top:1px;">📍</span>
+          <span>Level 12, Cyber Towers, HITEC City,<br/>Hyderabad — 500081, Telangana, India</span>
+        </div>
+      </div>
+      <div class="footer-social">
+        <!-- Facebook -->
+        <a class="social-icon" href="#" onclick="show404(event)" title="Facebook" aria-label="Facebook">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        </a>
+        <!-- Instagram -->
+        <a class="social-icon" href="#" onclick="show404(event)" title="Instagram" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+        </a>
+        <!-- Twitter / X -->
+        <a class="social-icon" href="#" onclick="show404(event)" title="Twitter / X" aria-label="Twitter">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.736-8.856L1.254 2.25H8.08l4.259 5.63L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </a>
+        <!-- LinkedIn -->
+        <a class="social-icon" href="#" onclick="show404(event)" title="LinkedIn" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        </a>
+        <!-- YouTube -->
+        <a class="social-icon" href="#" onclick="show404(event)" title="YouTube" aria-label="YouTube">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Products</h4>
+      <ul>
+        <li><a href="#" onclick="showPage('productsPage', event)">Health Insurance</a></li>
+        <li><a href="#" onclick="showPage('productsPage', event)">Motor Insurance</a></li>
+        <li><a href="#" onclick="showPage('productsPage', event)">Life Insurance</a></li>
+        <li><a href="#" onclick="showPage('productsPage', event)">Home Insurance</a></li>
+        <li><a href="#" onclick="showPage('productsPage', event)">Travel Insurance</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#" onclick="showPage('aboutPage', event)">About Us</a></li>
+        <li><a href="#" onclick="show404(event)">Careers</a></li>
+        <li><a href="#" onclick="show404(event)">Press</a></li>
+        <li><a href="#" onclick="showPage('blogPage', event)">Blog</a></li>
+        <li><a href="#" onclick="showPage('contactPage', event)">Contact</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#" onclick="show404(event)">File a Claim</a></li>
+        <li><a href="#" onclick="show404(event)">Renewals</a></li>
+        <li><a href="#" onclick="show404(event)">FAQs</a></li>
+        <li><a href="#" onclick="show404(event)">Grievances</a></li>
+        <li><a href="#" onclick="show404(event)">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Stackly Insurance. IRDAI Reg. No. 123. All rights reserved.</span>
+    <span>Made with ❤️ in <span class="teal">India</span></span>
+  </div>
+</footer>
+
+<script>
+  // ---- SPLASH ----
+  window.addEventListener('load', () => {
+    setTimeout(() => document.getElementById('splash').classList.add('hidden'), 2200);
+  });
+
+  // ---- LOGO CLICK SPLASH REPLAY ----
+  function reloadHome(e) {
+    e.preventDefault();
+    const splash = document.getElementById('splash');
+    splash.classList.remove('hidden');
+    const letters = splash.querySelectorAll('.splash-wordmark span');
+    const tagline = splash.querySelector('.splash-tagline');
+    const logoWrap = splash.querySelector('.splash-logo');
+    logoWrap.style.animation = 'none'; logoWrap.style.opacity = '0'; logoWrap.style.transform = 'scale(0.7)';
+    tagline.style.animation = 'none'; tagline.style.opacity = '0';
+    letters.forEach(l => { l.style.animation = 'none'; l.style.opacity = '0'; l.style.transform = 'translateY(40px)'; });
+    void splash.offsetWidth;
+    logoWrap.style.animation = 'splashPop 0.7s cubic-bezier(0.34,1.56,0.64,1) 0.1s forwards';
+    tagline.style.animation = 'fadeIn 0.6s ease 1.3s forwards';
+    [0.5,0.58,0.66,0.74,0.82,0.90,0.98].forEach((d, i) => {
+      letters[i].style.animation = `letterUp 0.4s ease ${d}s forwards`;
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => splash.classList.add('hidden'), 2200);
+  }
+  document.getElementById('home-link').addEventListener('click', reloadHome);
+  document.getElementById('footer-home').addEventListener('click', reloadHome);
+
+  // ---- NAVBAR SCROLL ----
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => { navbar.classList.toggle('scrolled', window.scrollY > 40); });
+
+  // ---- SCROLL REVEAL ----
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // ---- MODAL HELPERS ----
+  function openModal(id) {
+    document.getElementById(id).classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+    document.body.style.overflow = '';
+  }
+  function closeOnOverlay(e, id) {
+    if (e.target === document.getElementById(id)) closeModal(id);
+  }
+  function switchModal(from, to) {
+    closeModal(from);
+    setTimeout(() => openModal(to), 200);
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      ['loginModal','signupModal','dashboardModal'].forEach(closeModal);
+      document.body.style.overflow = '';
+    }
+  });
+
+  // ---- NEW PAGE FUNCTIONS ----
+  function showPage(id, e) {
+    if (e) e.preventDefault();
+    document.getElementById(id).classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  function closePage(id) {
+    document.getElementById(id).classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  // ---- CONTACT FORM ----
+  function submitContact() {
+    const name = document.getElementById('cName').value.trim();
+    const email = document.getElementById('cEmail').value.trim();
+    const subject = document.getElementById('cSubject').value;
+    const msg = document.getElementById('cMsg').value.trim();
+    let valid = true;
+    const chk = [
+      ['cName', name.length > 0, 'cNameErr'],
+      ['cEmail', isEmail(email), 'cEmailErr'],
+      ['cSubject', subject.length > 0, 'cSubjectErr'],
+      ['cMsg', msg.length > 5, 'cMsgErr'],
+    ];
+    chk.forEach(([field, ok, errId]) => { markField(field, !ok); showErr(errId, !ok); if (!ok) valid = false; });
+    if (valid) {
+      document.getElementById('contactSuccess').classList.add('show');
+      document.getElementById('cName').value = '';
+      document.getElementById('cEmail').value = '';
+      document.getElementById('cPhone').value = '';
+      document.getElementById('cSubject').value = '';
+      document.getElementById('cMsg').value = '';
+      setTimeout(() => document.getElementById('contactSuccess').classList.remove('show'), 4000);
+    }
+  }
+
+  // ---- 404 ----
+  function submitContactAndRedirect() {
+    const name = document.getElementById('cName').value.trim();
+    const email = document.getElementById('cEmail').value.trim();
+    const subject = document.getElementById('cSubject').value;
+    const msg = document.getElementById('cMsg').value.trim();
+    let valid = true;
+    const chk = [
+      ['cName', name.length > 0, 'cNameErr'],
+      ['cEmail', isEmail(email), 'cEmailErr'],
+      ['cSubject', subject.length > 0, 'cSubjectErr'],
+      ['cMsg', msg.length > 5, 'cMsgErr'],
+    ];
+    chk.forEach(([field, ok, errId]) => { markField(field, !ok); showErr(errId, !ok); if (!ok) valid = false; });
+    if (valid) {
+      // Close contact page, then show 404
+      closePage('contactPage');
+      setTimeout(() => show404(null), 200);
+    }
+  }
+
+  function show404(e) {
+    if (e) e.preventDefault();
+    document.getElementById('page404').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  function close404() {
+    document.getElementById('page404').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  // ---- MOBILE MENU ----
+  function toggleMobileMenu() {
+    const menu = document.getElementById('mobileMenu');
+    const ham = document.getElementById('hamburger');
+    const isOpen = menu.classList.contains('open');
+    if (isOpen) {
+      menu.classList.remove('open');
+      ham.classList.remove('open');
+      document.body.style.overflow = '';
+    } else {
+      menu.classList.add('open');
+      ham.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+  }
+
+  // ---- AUTH STATE ----
+  let isLoggedIn = false;
+  let loggedInUser = {};
+
+  function setLoggedIn(name, email) {
+    isLoggedIn = true;
+    loggedInUser = { name, email };
+    const initials = name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2);
+    document.getElementById('authGroup').style.display = 'none';
+    document.getElementById('dashGroup').style.display = 'flex';
+    document.getElementById('mobileLoginBtn').style.display = 'none';
+    document.getElementById('mobileSignupBtn').style.display = 'none';
+    document.getElementById('mobileDashBtn').style.display = 'block';
+    document.getElementById('dashWelcome').textContent = `Welcome back, ${name.split(' ')[0]} 👋`;
+    document.getElementById('dashAvatar').textContent = initials;
+  }
+
+  function logout() {
+    isLoggedIn = false;
+    loggedInUser = {};
+    document.getElementById('authGroup').style.display = 'flex';
+    document.getElementById('dashGroup').style.display = 'none';
+    document.getElementById('mobileLoginBtn').style.display = 'block';
+    document.getElementById('mobileSignupBtn').style.display = 'block';
+    document.getElementById('mobileDashBtn').style.display = 'none';
+    closeModal('dashboardModal');
+  }
+
+  // ---- FORM VALIDATION HELPERS ----
+  function showErr(id, show) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('show', show);
+  }
+  function markField(id, isErr) {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('error-field', isErr);
+  }
+  function isEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+  function isPhone(v) { return /^[\+]?[\d\s\-]{10,15}$/.test(v.replace(/\s/g,'')); }
+
+  // ---- LOGIN FORM ----
+  document.getElementById('loginForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPass').value;
+    let valid = true;
+
+    const emailOk = isEmail(email);
+    markField('loginEmail', !emailOk); showErr('loginEmailErr', !emailOk);
+    if (!emailOk) valid = false;
+
+    const passOk = pass.length >= 8;
+    markField('loginPass', !passOk); showErr('loginPassErr', !passOk);
+    if (!passOk) valid = false;
+
+    if (valid) {
+      const name = email.split('@')[0].replace(/[._]/g,' ').replace(/\b\w/g, c=>c.toUpperCase());
+      document.getElementById('loginSuccess').classList.add('show');
+      setTimeout(() => {
+        closeModal('loginModal');
+        document.getElementById('loginSuccess').classList.remove('show');
+        setLoggedIn(name, email);
+        setTimeout(() => openModal('dashboardModal'), 300);
+      }, 1200);
+    }
+  });
+
+  // ---- SIGNUP FORM ----
+  document.getElementById('signupForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const fName = document.getElementById('sfName').value.trim();
+    const lName = document.getElementById('slName').value.trim();
+    const email = document.getElementById('sEmail').value.trim();
+    const phone = document.getElementById('sPhone').value.trim();
+    const dob = document.getElementById('sDob').value;
+    const city = document.getElementById('sCity').value.trim();
+    const interest = document.getElementById('sInterest').value;
+    const pass = document.getElementById('sPass').value;
+    const cpass = document.getElementById('sCPass').value;
+    const terms = document.getElementById('sTerms').checked;
+
+    let valid = true;
+    const checks = [
+      ['sfName', fName.length > 0, 'sfNameErr'],
+      ['slName', lName.length > 0, 'slNameErr'],
+      ['sEmail', isEmail(email), 'sEmailErr'],
+      ['sPhone', isPhone(phone), 'sPhoneErr'],
+      ['sDob', dob.length > 0, 'sDobErr'],
+      ['sCity', city.length > 0, 'sCityErr'],
+      ['sInterest', interest.length > 0, 'sInterestErr'],
+      ['sPass', pass.length >= 8, 'sPassErr'],
+      ['sCPass', pass === cpass && cpass.length > 0, 'sCPassErr'],
+    ];
+    checks.forEach(([field, ok, errId]) => {
+      markField(field, !ok); showErr(errId, !ok);
+      if (!ok) valid = false;
+    });
+    showErr('sTermsErr', !terms);
+    if (!terms) valid = false;
+
+    if (valid) {
+      const fullName = fName + ' ' + lName;
+      document.getElementById('signupSuccess').classList.add('show');
+      setTimeout(() => {
+        closeModal('signupModal');
+        document.getElementById('signupSuccess').classList.remove('show');
+        document.getElementById('signupForm').reset();
+        setLoggedIn(fullName, email);
+        setTimeout(() => openModal('dashboardModal'), 300);
+      }, 1400);
+    }
+  });
+
+  // ---- DOB max = today ----
+  document.getElementById('sDob').max = new Date().toISOString().split('T')[0];
+
+  // ---- PLAN SELECTION ----
+  const planIcons = { 'Basic': '🛡️', 'Premium': '⭐', 'Elite': '🏆' };
+
+  function choosePlan(planName, planPrice) {
+    // Reset to confirm view
+    document.getElementById('planConfirmContent').style.display = 'block';
+    document.getElementById('planSuccessContent').classList.remove('show');
+
+    document.getElementById('planSelectIcon').textContent = planIcons[planName] || '📋';
+    document.getElementById('planSelectBadge').textContent = planName + ' Plan';
+    document.getElementById('planSelectName').textContent = planName;
+    document.getElementById('planSelectPrice').textContent = planPrice + ' · billed annually';
+
+    // Close plansPage and open modal
+    closePage('plansPage');
+    openModal('planSelectModal');
+  }
+
+  function confirmPlanChoice() {
+    const planName = document.getElementById('planSelectName').textContent;
+    const planPrice = document.getElementById('planSelectPrice').textContent.split('·')[0].trim();
+    document.getElementById('planSuccessName').textContent = planName;
+    document.getElementById('planSuccessPrice').textContent = planPrice;
+    document.getElementById('planConfirmContent').style.display = 'none';
+    document.getElementById('planSuccessContent').classList.add('show');
+  }
+
+</script>
+
+<!-- ==================== CLAIMS PAGE ==================== -->
+<div class="fullpage-overlay" id="claimsPage">
+  <div class="page-topbar">
+    <div class="page-logo">Stack<span>ly</span></div>
+    <button class="page-back-btn" onclick="closePage('claimsPage')">← Back</button>
+  </div>
+  <div class="page-hero">
+    <h1>File a <em>Claim</em></h1>
+    <p>Fast, paperless, and transparent. Your claim is settled in 24 hours or less — guaranteed.</p>
+  </div>
+  <div class="page-content">
+
+    <!-- Stats Row -->
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:20px;margin-bottom:56px;">
+      <div style="background:var(--navy);border-radius:20px;padding:24px 36px;text-align:center;min-width:160px;">
+        <div style="font-family:'Sora',sans-serif;font-size:2.2rem;font-weight:800;color:var(--teal)">24hr</div>
+        <div style="font-size:0.82rem;color:rgba(255,255,255,0.65);margin-top:4px">Avg Settlement</div>
+      </div>
+      <div style="background:var(--navy);border-radius:20px;padding:24px 36px;text-align:center;min-width:160px;">
+        <div style="font-family:'Sora',sans-serif;font-size:2.2rem;font-weight:800;color:var(--teal)">98.4%</div>
+        <div style="font-size:0.82rem;color:rgba(255,255,255,0.65);margin-top:4px">Approval Rate</div>
+      </div>
+      <div style="background:var(--navy);border-radius:20px;padding:24px 36px;text-align:center;min-width:160px;">
+        <div style="font-family:'Sora',sans-serif;font-size:2.2rem;font-weight:800;color:var(--teal)">₹120Cr</div>
+        <div style="font-size:0.82rem;color:rgba(255,255,255,0.65);margin-top:4px">Claims Settled</div>
+      </div>
+      <div style="background:var(--navy);border-radius:20px;padding:24px 36px;text-align:center;min-width:160px;">
+        <div style="font-family:'Sora',sans-serif;font-size:2.2rem;font-weight:800;color:var(--teal)">100%</div>
+        <div style="font-size:0.82rem;color:rgba(255,255,255,0.65);margin-top:4px">Paperless Process</div>
+      </div>
+    </div>
+
+    <!-- How to Claim Steps -->
+    <div style="margin-bottom:56px;">
+      <div class="section-tag" style="text-align:center;margin-bottom:12px">How It Works</div>
+      <h2 style="font-family:'Sora',sans-serif;font-size:1.8rem;font-weight:800;color:var(--navy-deep);text-align:center;margin-bottom:40px">3 simple steps to settlement</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;">
+        <div style="background:var(--white);border-radius:20px;padding:36px 28px;box-shadow:0 4px 24px rgba(27,58,92,0.08);border:1px solid #edf2f7;text-align:center;position:relative;">
+          <div style="width:52px;height:52px;border-radius:50%;background:var(--teal);color:white;font-family:'Sora',sans-serif;font-size:1.4rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">1</div>
+          <div style="font-size:2.2rem;margin-bottom:14px">📱</div>
+          <h3 style="font-family:'Sora',sans-serif;font-size:1.1rem;font-weight:700;color:var(--navy-deep);margin-bottom:10px">Report the Incident</h3>
+          <p style="font-size:0.9rem;color:var(--muted);line-height:1.7">Log in to your Stackly dashboard or call our 24/7 helpline at <a href="tel:18006655789" style="color:var(--teal);font-weight:600">1800 6655 7889</a>. Describe what happened — we'll guide you step by step.</p>
+        </div>
+        <div style="background:var(--white);border-radius:20px;padding:36px 28px;box-shadow:0 4px 24px rgba(27,58,92,0.08);border:1px solid #edf2f7;text-align:center;position:relative;">
+          <div style="width:52px;height:52px;border-radius:50%;background:var(--teal);color:white;font-family:'Sora',sans-serif;font-size:1.4rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">2</div>
+          <div style="font-size:2.2rem;margin-bottom:14px">📄</div>
+          <h3 style="font-family:'Sora',sans-serif;font-size:1.1rem;font-weight:700;color:var(--navy-deep);margin-bottom:10px">Upload Documents</h3>
+          <p style="font-size:0.9rem;color:var(--muted);line-height:1.7">Upload your supporting documents digitally — bills, prescriptions, photos, FIR copy, or discharge summary. Our AI verifies them instantly.</p>
+        </div>
+        <div style="background:var(--white);border-radius:20px;padding:36px 28px;box-shadow:0 4px 24px rgba(27,58,92,0.08);border:1px solid #edf2f7;text-align:center;position:relative;">
+          <div style="width:52px;height:52px;border-radius:50%;background:var(--teal);color:white;font-family:'Sora',sans-serif;font-size:1.4rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">3</div>
+          <div style="font-size:2.2rem;margin-bottom:14px">💳</div>
+          <h3 style="font-family:'Sora',sans-serif;font-size:1.1rem;font-weight:700;color:var(--navy-deep);margin-bottom:10px">Receive Settlement</h3>
+          <p style="font-size:0.9rem;color:var(--muted);line-height:1.7">Once approved, the settlement amount is transferred directly to your bank account within 24 hours. Track status in real time on your dashboard.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Claim Types -->
+    <div style="margin-bottom:56px;">
+      <div class="section-tag" style="text-align:center;margin-bottom:12px">Coverage Types</div>
+      <h2 style="font-family:'Sora',sans-serif;font-size:1.8rem;font-weight:800;color:var(--navy-deep);text-align:center;margin-bottom:40px">What you can claim</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;">
+        <div style="background:var(--white);border-radius:16px;padding:24px;box-shadow:0 2px 12px rgba(27,58,92,0.06);border:1px solid #edf2f7;display:flex;align-items:flex-start;gap:16px;">
+          <div style="font-size:2rem;flex-shrink:0">🏥</div>
+          <div>
+            <div style="font-family:'Sora',sans-serif;font-weight:700;color:var(--navy-deep);margin-bottom:6px;font-size:0.95rem">Health Claims</div>
+            <p style="font-size:0.83rem;color:var(--muted);line-height:1.6">Hospitalisation, OPD, surgery, maternity, daycare procedures, and wellness treatments.</p>
+          </div>
+        </div>
+        <div style="background:var(--white);border-radius:16px;padding:24px;box-shadow:0 2px 12px rgba(27,58,92,0.06);border:1px solid #edf2f7;display:flex;align-items:flex-start;gap:16px;">
+          <div style="font-size:2rem;flex-shrink:0">🚗</div>
+          <div>
+            <div style="font-family:'Sora',sans-serif;font-weight:700;color:var(--navy-deep);margin-bottom:6px;font-size:0.95rem">Motor Claims</div>
+            <p style="font-size:0.83rem;color:var(--muted);line-height:1.6">Accident damage, theft, third-party liability, and roadside assistance claims.</p>
+          </div>
+        </div>
+        <div style="background:var(--white);border-radius:16px;padding:24px;box-shadow:0 2px 12px rgba(27,58,92,0.06);border:1px solid #edf2f7;display:flex;align-items:flex-start;gap:16px;">
+          <div style="font-size:2rem;flex-shrink:0">🏠</div>
+          <div>
+            <div style="font-family:'Sora',sans-serif;font-weight:700;color:var(--navy-deep);margin-bottom:6px;font-size:0.95rem">Home Claims</div>
+            <p style="font-size:0.83rem;color:var(--muted);line-height:1.6">Fire, flood, burglary, structural damage, and contents loss claims for your home.</p>
+          </div>
+        </div>
+        <div style="background:var(--white);border-radius:16px;padding:24px;box-shadow:0 2px 12px rgba(27,58,92,0.06);border:1px solid #edf2f7;display:flex;align-items:flex-start;gap:16px;">
+          <div style="font-size:2rem;flex-shrink:0">✈️</div>
+          <div>
+            <div style="font-family:'Sora',sans-serif;font-weight:700;color:var(--navy-deep);margin-bottom:6px;font-size:0.95rem">Travel Claims</div>
+            <p style="font-size:0.83rem;color:var(--muted);line-height:1.6">Medical emergencies abroad, trip cancellation, baggage loss, and flight delays.</p>
+          </div>
+        </div>
+        <div style="background:var(--white);border-radius:16px;padding:24px;box-shadow:0 2px 12px rgba(27,58,92,0.06);border:1px solid #edf2f7;display:flex;align-items:flex-start;gap:16px;">
+          <div style="font-size:2rem;flex-shrink:0">👨‍👩‍👧</div>
+          <div>
+            <div style="font-family:'Sora',sans-serif;font-weight:700;color:var(--navy-deep);margin-bottom:6px;font-size:0.95rem">Life Claims</div>
+            <p style="font-size:0.83rem;color:var(--muted);line-height:1.6">Death benefit, critical illness payouts, and permanent disability claims for nominees.</p>
+          </div>
+        </div>
+        <div style="background:var(--white);border-radius:16px;padding:24px;box-shadow:0 2px 12px rgba(27,58,92,0.06);border:1px solid #edf2f7;display:flex;align-items:flex-start;gap:16px;">
+          <div style="font-size:2rem;flex-shrink:0">💼</div>
+          <div>
+            <div style="font-family:'Sora',sans-serif;font-weight:700;color:var(--navy-deep);margin-bottom:6px;font-size:0.95rem">Business Claims</div>
+            <p style="font-size:0.83rem;color:var(--muted);line-height:1.6">Business interruption, liability, property damage, and employee group health claims.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Documents Checklist -->
+    <div style="background:linear-gradient(135deg,var(--navy-deep),var(--navy));border-radius:24px;padding:48px;margin-bottom:56px;">
+      <div class="section-tag" style="text-align:center;margin-bottom:12px;color:var(--teal)">Be Prepared</div>
+      <h2 style="font-family:'Sora',sans-serif;font-size:1.8rem;font-weight:800;color:white;text-align:center;margin-bottom:36px">Documents you may need</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
+        <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:12px;">
+          <div style="color:var(--teal);font-size:1.2rem;flex-shrink:0">✓</div>
+          <span style="font-size:0.9rem;color:rgba(255,255,255,0.85)">Policy number & member ID</span>
+        </div>
+        <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:12px;">
+          <div style="color:var(--teal);font-size:1.2rem;flex-shrink:0">✓</div>
+          <span style="font-size:0.9rem;color:rgba(255,255,255,0.85)">Original hospital bills & receipts</span>
+        </div>
+        <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:12px;">
+          <div style="color:var(--teal);font-size:1.2rem;flex-shrink:0">✓</div>
+          <span style="font-size:0.9rem;color:rgba(255,255,255,0.85)">Doctor's prescription & reports</span>
+        </div>
+        <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:12px;">
+          <div style="color:var(--teal);font-size:1.2rem;flex-shrink:0">✓</div>
+          <span style="font-size:0.9rem;color:rgba(255,255,255,0.85)">Discharge summary (for health)</span>
+        </div>
+        <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:12px;">
+          <div style="color:var(--teal);font-size:1.2rem;flex-shrink:0">✓</div>
+          <span style="font-size:0.9rem;color:rgba(255,255,255,0.85)">FIR copy (for motor / theft)</span>
+        </div>
+        <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:12px;">
+          <div style="color:var(--teal);font-size:1.2rem;flex-shrink:0">✓</div>
+          <span style="font-size:0.9rem;color:rgba(255,255,255,0.85)">Photos of damage or loss</span>
+        </div>
+        <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:12px;">
+          <div style="color:var(--teal);font-size:1.2rem;flex-shrink:0">✓</div>
+          <span style="font-size:0.9rem;color:rgba(255,255,255,0.85)">Bank account details (for NEFT)</span>
+        </div>
+        <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:18px 20px;display:flex;align-items:center;gap:12px;">
+          <div style="color:var(--teal);font-size:1.2rem;flex-shrink:0">✓</div>
+          <span style="font-size:0.9rem;color:rgba(255,255,255,0.85)">Aadhaar / PAN (for KYC)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div style="text-align:center;padding-bottom:40px;">
+      <h2 style="font-family:'Sora',sans-serif;font-size:1.8rem;font-weight:800;color:var(--navy-deep);margin-bottom:14px">Ready to file your claim?</h2>
+      <p style="font-size:1rem;color:var(--muted);margin-bottom:32px">Log in to your dashboard or call our 24/7 helpline. We're always here.</p>
+      <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-primary" onclick="closePage('claimsPage');openModal('loginModal')">Login to File Claim →</button>
+        <a href="tel:18006655789" class="btn-secondary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;">📞 1800 6655 7889</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== ABOUT US PAGE ==================== -->
+<div class="fullpage-overlay" id="aboutPage">
+  <div class="page-topbar">
+    <div class="page-logo">Stack<span>ly</span></div>
+    <button class="page-back-btn" onclick="closePage('aboutPage');window.scrollTo({top:0,behavior:'smooth'})">🏠 Home</button>
+  </div>
+  <div class="page-hero">
+    <h1>About <em>Stackly</em></h1>
+    <p>We're on a mission to make insurance simple, transparent, and accessible for every Indian family.</p>
+  </div>
+  <div class="page-content">
+
+    <!-- Mission Section -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;margin-bottom:64px;">
+      <div>
+        <div class="section-tag" style="margin-bottom:12px">Our Story</div>
+        <h2 style="font-family:'Sora',sans-serif;font-size:2rem;font-weight:800;color:var(--navy-deep);margin-bottom:20px;line-height:1.2;">Built by families, <em style="color:var(--teal)">for families</em></h2>
+        <p style="font-size:1rem;color:var(--muted);line-height:1.8;margin-bottom:16px;">Founded in 2019 out of Hyderabad's HITEC City, Stackly was born from a simple frustration — insurance was confusing, expensive, and riddled with fine print. Our founders, a team of fintech veterans and insurance specialists, decided to change that.</p>
+        <p style="font-size:1rem;color:var(--muted);line-height:1.8;margin-bottom:16px;">Today, we protect over <strong style="color:var(--navy)">2 million families</strong> across India with transparent, technology-driven coverage that actually pays out when it matters most.</p>
+        <p style="font-size:1rem;color:var(--muted);line-height:1.8;">We are IRDAI registered (Reg. No. 123) and adhere to the highest standards of regulatory compliance, data privacy, and customer-first service.</p>
+      </div>
+      <div style="background:linear-gradient(135deg,var(--navy-deep),var(--navy));border-radius:24px;padding:40px;color:white;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+          <div style="text-align:center;">
+            <div style="font-family:'Sora',sans-serif;font-size:2.2rem;font-weight:800;color:var(--teal)">2M+</div>
+            <div style="font-size:0.85rem;color:rgba(255,255,255,0.7);margin-top:4px">Families Protected</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-family:'Sora',sans-serif;font-size:2.2rem;font-weight:800;color:var(--teal)">₹120Cr</div>
+            <div style="font-size:0.85rem;color:rgba(255,255,255,0.7);margin-top:4px">Claims Settled</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-family:'Sora',sans-serif;font-size:2.2rem;font-weight:800;color:var(--teal)">98.4%</div>
+            <div style="font-size:0.85rem;color:rgba(255,255,255,0.7);margin-top:4px">Claim Approval</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-family:'Sora',sans-serif;font-size:2.2rem;font-weight:800;color:var(--teal)">24hr</div>
+            <div style="font-size:0.85rem;color:rgba(255,255,255,0.7);margin-top:4px">Avg Settlement</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Values Section -->
+    <div style="margin-bottom:64px;">
+      <div class="section-tag" style="margin-bottom:12px;text-align:center">Our Values</div>
+      <h2 style="font-family:'Sora',sans-serif;font-size:1.8rem;font-weight:800;color:var(--navy-deep);margin-bottom:40px;text-align:center">What drives us every day</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;">
+        <div style="background:var(--white);border-radius:20px;padding:32px;box-shadow:0 4px 20px rgba(27,58,92,0.07);border:1px solid #edf2f7;text-align:center;">
+          <div style="font-size:2.5rem;margin-bottom:16px">🔍</div>
+          <h3 style="font-family:'Sora',sans-serif;font-size:1.1rem;font-weight:700;color:var(--navy-deep);margin-bottom:10px">Radical Transparency</h3>
+          <p style="font-size:0.9rem;color:var(--muted);line-height:1.7">No hidden clauses. No fine print surprises. We explain every term in plain language before you sign.</p>
+        </div>
+        <div style="background:var(--white);border-radius:20px;padding:32px;box-shadow:0 4px 20px rgba(27,58,92,0.07);border:1px solid #edf2f7;text-align:center;">
+          <div style="font-size:2.5rem;margin-bottom:16px">⚡</div>
+          <h3 style="font-family:'Sora',sans-serif;font-size:1.1rem;font-weight:700;color:var(--navy-deep);margin-bottom:10px">Speed First</h3>
+          <p style="font-size:0.9rem;color:var(--muted);line-height:1.7">Claims processed in 24 hours or less. Because when you need help, you need it now, not next week.</p>
+        </div>
+        <div style="background:var(--white);border-radius:20px;padding:32px;box-shadow:0 4px 20px rgba(27,58,92,0.07);border:1px solid #edf2f7;text-align:center;">
+          <div style="font-size:2.5rem;margin-bottom:16px">🤝</div>
+          <h3 style="font-family:'Sora',sans-serif;font-size:1.1rem;font-weight:700;color:var(--navy-deep);margin-bottom:10px">Human First</h3>
+          <p style="font-size:0.9rem;color:var(--muted);line-height:1.7">Technology powers us, but people guide us. Our advisors are certified experts who genuinely care.</p>
+        </div>
+        <div style="background:var(--white);border-radius:20px;padding:32px;box-shadow:0 4px 20px rgba(27,58,92,0.07);border:1px solid #edf2f7;text-align:center;">
+          <div style="font-size:2.5rem;margin-bottom:16px">🌱</div>
+          <h3 style="font-family:'Sora',sans-serif;font-size:1.1rem;font-weight:700;color:var(--navy-deep);margin-bottom:10px">Inclusive Growth</h3>
+          <p style="font-size:0.9rem;color:var(--muted);line-height:1.7">From urban professionals to rural families, we design plans that work for real Indian lives and budgets.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leadership Team -->
+    <div style="margin-bottom:64px;">
+      <div class="section-tag" style="margin-bottom:12px;text-align:center">Leadership</div>
+      <h2 style="font-family:'Sora',sans-serif;font-size:1.8rem;font-weight:800;color:var(--navy-deep);margin-bottom:40px;text-align:center">The team behind Stackly</h2>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:28px;">
+        <div style="background:var(--white);border-radius:20px;padding:28px;box-shadow:0 4px 20px rgba(27,58,92,0.07);border:1px solid #edf2f7;text-align:center;">
+          <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--navy));display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:1.4rem;font-weight:800;color:white;margin:0 auto 16px;">RV</div>
+          <h3 style="font-family:'Sora',sans-serif;font-size:1rem;font-weight:700;color:var(--navy-deep);margin-bottom:4px">Rohit Verma</h3>
+          <div style="font-size:0.82rem;color:var(--teal);font-weight:600;margin-bottom:8px">CEO & Co-Founder</div>
+          <p style="font-size:0.83rem;color:var(--muted);line-height:1.6">Former VP at HDFC Life. 15 years in insurance technology and product innovation.</p>
+        </div>
+        <div style="background:var(--white);border-radius:20px;padding:28px;box-shadow:0 4px 20px rgba(27,58,92,0.07);border:1px solid #edf2f7;text-align:center;">
+          <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--teal));display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:1.4rem;font-weight:800;color:white;margin:0 auto 16px;">PK</div>
+          <h3 style="font-family:'Sora',sans-serif;font-size:1rem;font-weight:700;color:var(--navy-deep);margin-bottom:4px">Priya Kumar</h3>
+          <div style="font-size:0.82rem;color:var(--teal);font-weight:600;margin-bottom:8px">CTO & Co-Founder</div>
+          <p style="font-size:0.83rem;color:var(--muted);line-height:1.6">Ex-Google engineer. Built AI-powered claims systems that settle 10× faster than industry average.</p>
+        </div>
+        <div style="background:var(--white);border-radius:20px;padding:28px;box-shadow:0 4px 20px rgba(27,58,92,0.07);border:1px solid #edf2f7;text-align:center;">
+          <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--accent));display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:1.4rem;font-weight:800;color:white;margin:0 auto 16px;">AS</div>
+          <h3 style="font-family:'Sora',sans-serif;font-size:1rem;font-weight:700;color:var(--navy-deep);margin-bottom:4px">Arjun Singh</h3>
+          <div style="font-size:0.82rem;color:var(--teal);font-weight:600;margin-bottom:8px">Chief Actuary</div>
+          <p style="font-size:0.83rem;color:var(--muted);line-height:1.6">20 years of actuarial science at LIC and Max Life. Designs plans that are fair, priced right, and built to last.</p>
+        </div>
+        <div style="background:var(--white);border-radius:20px;padding:28px;box-shadow:0 4px 20px rgba(27,58,92,0.07);border:1px solid #edf2f7;text-align:center;">
+          <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,var(--teal));display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-size:1.4rem;font-weight:800;color:white;margin:0 auto 16px;">DN</div>
+          <h3 style="font-family:'Sora',sans-serif;font-size:1rem;font-weight:700;color:var(--navy-deep);margin-bottom:4px">Divya Nair</h3>
+          <div style="font-size:0.82rem;color:var(--teal);font-weight:600;margin-bottom:8px">VP, Customer Success</div>
+          <p style="font-size:0.83rem;color:var(--muted);line-height:1.6">Leads a 500-person team dedicated to claims resolution, onboarding, and 24/7 customer care.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Awards & Recognition -->
+    <div style="background:linear-gradient(135deg,var(--navy-deep),var(--navy));border-radius:24px;padding:48px;text-align:center;margin-bottom:64px;">
+      <div class="section-tag" style="margin-bottom:12px;color:var(--teal)">Recognition</div>
+      <h2 style="font-family:'Sora',sans-serif;font-size:1.8rem;font-weight:800;color:white;margin-bottom:32px">Awards & Milestones</h2>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:24px;">
+        <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:16px;padding:20px 28px;min-width:180px;">
+          <div style="font-size:1.6rem;margin-bottom:8px">🏆</div>
+          <div style="font-size:0.88rem;font-weight:700;color:var(--teal)">Best InsurTech 2024</div>
+          <div style="font-size:0.78rem;color:rgba(255,255,255,0.6);margin-top:4px">FICCI Insurance Awards</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:16px;padding:20px 28px;min-width:180px;">
+          <div style="font-size:1.6rem;margin-bottom:8px">⭐</div>
+          <div style="font-size:0.88rem;font-weight:700;color:var(--teal)">Top 10 Startups India</div>
+          <div style="font-size:0.78rem;color:rgba(255,255,255,0.6);margin-top:4px">Economic Times 2023</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:16px;padding:20px 28px;min-width:180px;">
+          <div style="font-size:1.6rem;margin-bottom:8px">🌟</div>
+          <div style="font-size:0.88rem;font-weight:700;color:var(--teal)">Customer Service Excellence</div>
+          <div style="font-size:0.78rem;color:rgba(255,255,255,0.6);margin-top:4px">IRDAI Recognition 2023</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:16px;padding:20px 28px;min-width:180px;">
+          <div style="font-size:1.6rem;margin-bottom:8px">🚀</div>
+          <div style="font-size:0.88rem;font-weight:700;color:var(--teal)">Series B — ₹400Cr</div>
+          <div style="font-size:0.78rem;color:rgba(255,255,255,0.6);margin-top:4px">Fundraise 2024</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div style="text-align:center;padding:0 0 40px;">
+      <h2 style="font-family:'Sora',sans-serif;font-size:1.8rem;font-weight:800;color:var(--navy-deep);margin-bottom:16px">Ready to join the Stackly family?</h2>
+      <p style="font-size:1rem;color:var(--muted);margin-bottom:32px">Get a free quote in under 2 minutes. No credit card required.</p>
+      <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-primary" onclick="closePage('aboutPage');openModal('signupModal')">Get Free Quote →</button>
+        <button class="btn-secondary" onclick="closePage('aboutPage');showPage('contactPage',event)">Talk to an Advisor</button>
+        <button class="page-back-btn" style="background:var(--cream);color:var(--navy);border:2px solid var(--navy);padding:12px 24px;border-radius:50px;font-weight:600;cursor:pointer;" onclick="closePage('aboutPage');window.scrollTo({top:0,behavior:'smooth'})">🏠 Back to Home</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<style>
+  /* About Page responsive */
+  @media (max-width: 768px) {
+    #aboutPage .page-content > div:first-child {
+      grid-template-columns: 1fr !important;
+      gap: 28px !important;
+    }
+  }
+</style>
+
+<!-- ==================== PLAN SELECTION MODAL ==================== -->
+<div class="modal-overlay" id="planSelectModal" onclick="closeOnOverlay(event,'planSelectModal')">
+  <div class="modal plan-select-modal">
+    <button class="modal-close" onclick="closeModal('planSelectModal')">×</button>
+
+    <!-- Confirm View -->
+    <div id="planConfirmContent" class="plan-confirm-content">
+      <div class="plan-select-icon" id="planSelectIcon">📋</div>
+      <div class="plan-select-badge" id="planSelectBadge">Selected Plan</div>
+      <div class="plan-select-name" id="planSelectName">Basic</div>
+      <div class="plan-select-price" id="planSelectPrice">₹499/mo</div>
+      <div class="plan-select-divider"></div>
+      <div class="plan-select-info">
+        <strong>🎉 30-Day Free Trial Included</strong><br/>
+        Your selected plan includes a full 30-day free trial — no credit card required. After the trial, you'll be billed at the plan rate shown above. Cancel anytime, no questions asked.
+        <br/><br/>
+        <strong>What happens next?</strong><br/>
+        Create your account, verify your details, and your coverage activates instantly. Our onboarding takes less than 3 minutes.
+      </div>
+      <div class="plan-select-actions">
+        <button class="btn-plan-confirm" onclick="confirmPlanChoice()">✓ Confirm & Create Account</button>
+        <button class="btn-plan-back" onclick="closeModal('planSelectModal');showPage('plansPage',event)">← Compare Other Plans</button>
+      </div>
+    </div>
+
+    <!-- Success View -->
+    <div id="planSuccessContent" class="plan-select-success-msg">
+      <div class="plan-success-content">
+        <div class="plan-success-icon">🎊</div>
+        <div class="plan-success-title">Plan Selected!</div>
+        <p class="plan-success-sub">
+          You've chosen the <strong id="planSuccessName">Basic</strong> plan at <strong id="planSuccessPrice">₹499/mo</strong>.<br/>
+          Complete your account setup to activate coverage.
+        </p>
+        <button class="btn-plan-confirm" onclick="closeModal('planSelectModal');openModal('signupModal')">Create My Account →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
